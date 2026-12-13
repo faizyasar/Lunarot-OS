@@ -5,6 +5,7 @@
 # ✦ 2026
 
 ## 13/12
+*   `[lunarot-os:fdfd366]` feat: plant archipelago research in the dossier, from laku and pesugihan to kris, weton and kuntilanak
 *   `[lunarot-os:8de27ad]` feat: open metamorphosis.bin with a welcome, give each dossier pane a preface on why it is here
 *   `[lunarot-os:e8ac242]` chore: retire Lunarot Power issue 01, trim self-describing copy from booklet, tokens, research logs and conduits
 *   `[docs]` README design system rewritten to the monochrome palette (ink, ash, bone, surface); gold retired.
