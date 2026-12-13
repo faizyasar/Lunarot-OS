@@ -4,6 +4,10 @@
 
 # ✦ 2026
 
+## 13/12
+*   `[lunarot-os:e8ac242]` chore: retire Lunarot Power issue 01, trim self-describing copy from booklet, tokens, research logs and conduits
+*   `[docs]` README design system rewritten to the monochrome palette (ink, ash, bone, surface); gold retired.
+
 ## 01/09
 *   `[lunarot-os]` fix: update HTML title tags in index.html and lexicon.html to canonical Lunarot OS names.
 *   `[asset-pipeline]` Render and optimise 3D turntable GIF artefacts (`astral_pachinko_spinning.gif`, `cassette_spinning.gif`, `cd_jewel_case_spinning.gif`, `lunarot_tarot_deck_spinning.gif`) via headless Playwright capture.

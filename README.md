@@ -28,7 +28,7 @@ UI of the Lunarot Ecosystem // Standalone Shell & Production Pipeline
 ### Phase 1: Modular React/TypeScript Genesis
 - Multi-component React application located in `src/` featuring `OracleView`, `ShowcaseView`, `ASCIIWaves`, `SmokyText`, `VariableFontProximity`, and `ViewStack`.
 - Git submodules tracked under `projects/` (`Lunarot-Ankoku`, `Lunarot-Pachinko`, `Lunarot-Tarot`, `Lunarot-Directory`).
-- Alchemical design system tokens defined in HSL/Hex (`#000000` Void, `#080808` Ash, `#c8a45a` Gold, `#efede8` Parchment).
+- Alchemical design system tokens defined in HSL/Hex (`#000000` Void, `#080808` Ash, `#c8a45a` Gold, `#efede8` Parchment). *Gold was later retired — see Core Design System.*
 
 ### Phase 2: Standalone HTML Fragmentation & Iterations
 - Created multiple single-file bundle exports for standalone hosting:
@@ -59,15 +59,40 @@ UI of the Lunarot Ecosystem // Standalone Shell & Production Pipeline
 
 ---
 
-## ✦ Core Design System
+## ✦ Core Design System — Monochrome
+
+Lunarot is strictly monochrome. There is **no accent hue anywhere in UI chrome**: colour is reserved for imagery only (card art, showcase carousel, the oval logo). The legacy gold accent (`#c8a45a`) has been retired; its tokens (`gold`, `gold-dim`, `cream`, `ember`) collapsed into the single `--surface` token.
 
 | Token | Hex | Role |
 |---|---|---|
-| **Void** | `#000000` | Absolute black background |
-| **Ash** | `#080808` | Vignette ambient shadows |
-| **Gold** | `#c8a45a` | Warm Elden-style alchemical gold |
-| **Parchment** | `#efede8` | Bone-white body typography |
-| **Cream** | `#ffffff` | High-contrast highlight tags |
+| **Ink** `--ink` | `#000000` | Page background, deepest layer |
+| **Ash** `--ash` | `#080808` | Secondary background, panels-on-black, vignette shadows |
+| **Bone** `--bone` | `#efede8` | Off-white body text and borders, warmer than pure white |
+| **Surface** `--surface` | `#ffffff` | Brightest layer: primary text, active states, glow |
+
+### State through opacity, not hue
+
+Hover, active, disabled and emphasis are expressed with opacity ramps of the two poles instead of introducing colour.
+
+| Ramp | Values |
+|---|---|
+| `--surface-NN` | `rgb(255 255 255 / 0.08 · 0.15 · 0.25 · 0.40 · 0.60 · 0.80)` |
+| `--ink-NN` | `rgb(0 0 0 / 0.40 · 0.60 · 0.80)` |
+
+| Semantic alias | Resolves to |
+|---|---|
+| `--bg-page` | `--ink` |
+| `--bg-panel` | `rgb(0 0 0 / 0.45)` |
+| `--text-primary` | `--surface` |
+| `--text-body` | `--bone` |
+| `--text-muted` | `--surface-40` |
+| `--text-faint` | `--surface-25` |
+| `--border-default` | `--surface-15` |
+| `--border-strong` | `--surface-40` |
+
+Zodiac element colours (`--zodiac-*`) exist only inside natal-chart imagery and constellations, never in chrome.
+
+> **Known residue:** the current `index.html` bundle still carries legacy gold Tailwind utilities (`text-[#c8a45a]`, `border-[#c8a45a]/…`) and one hard-coded `gold_color` in the nebula shader. These are leftovers from the pre-monochrome build, not part of the palette.
 
 ---
 
