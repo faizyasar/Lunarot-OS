@@ -4,7 +4,8 @@
 
 # ✦ 2026
 
-## 13/12 · build 0.21
+## 13/12 · build 0.22
+*   `[lunarot-os:3244e95]` feat: add a REFERENCES tab to the dossier, every cited work in one APA 7 list
 *   `[lunarot-os:4daa506]` feat: APA 7 citations and reference lists across the dossier's alchemy, signs, goetia and lexicon
 *   `[lunarot-os:fdfd366]` feat: plant archipelago research in the dossier, from laku and pesugihan to kris, weton and kuntilanak
 *   `[lunarot-os:8de27ad]` feat: open metamorphosis.bin with a welcome, give each dossier pane a preface on why it is here
