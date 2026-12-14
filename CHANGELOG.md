@@ -4,6 +4,9 @@
 
 # ✦ 2026
 
+## 14/12 · build 0.25
+*   `[lunarot-os:7b76df4]` feat(tarot): new belly band paper; the wrap cracks and the band tears where you press, with weight and settle; flap and deck draw retimed; opening hints are marks
+
 ## 13/12 · build 0.24
 *   `[lunarot-os:3b9a834]` feat: ELI5 links now point to UNESCO, museums, papers and primary texts, not only Wikipedia
 *   `[lunarot-os:e0b1ff5]` feat: collapsible ELI5 glossary across the dossier, 83 hard terms explained plainly with a link each
