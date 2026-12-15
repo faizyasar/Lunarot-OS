@@ -4,21 +4,23 @@
 <title>Book</title>
 <style>
 *{margin:0;box-sizing:border-box}
-body{height:100vh;background:#000;color:#efede8;font:20px Georgia,serif;display:grid;place-items:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;perspective:1600px}
-#b{--w:220px;--h:316px;--d:46px;position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(-32deg)}
-#b i{position:absolute;left:50%;top:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;--x:var(--w);--y:var(--h);width:var(--x);height:var(--y);margin:calc(var(--y)/-2) 0 0 calc(var(--x)/-2);background:#0a0a0a}
-#b i:nth-child(1){transform:translateZ(calc(var(--d)/2));display:grid;place-content:center;text-align:center;letter-spacing:.4em;outline:1px solid #efede84d;outline-offset:-12px}
-#b i:nth-child(1):before{content:'\2726';display:block;width:84px;height:84px;line-height:84px;margin:0 auto 24px;border:1px solid #efede8bb;border-radius:50%;letter-spacing:0}
-#b i:nth-child(2){transform:rotateY(180deg) translateZ(calc(var(--d)/2))}
-#b i:nth-child(3){--x:var(--d);transform:rotateY(-90deg) translateZ(calc(var(--w)/2));background:linear-gradient(90deg,#050505,#181818,#050505)}
-#b i:nth-child(n+4){--x:calc(var(--d) - 4px);--y:calc(var(--h) - 8px);background:linear-gradient(90deg,#e4e1da 50%,#c9c6be 0) 0 0/2px 1px}
-#b i:nth-child(4){transform:rotateY(90deg) translateZ(calc(var(--w)/2 - 4px))}
-#b i:nth-child(n+5){--x:calc(var(--w) - 6px);--y:calc(var(--d) - 4px);background:linear-gradient(#e4e1da 50%,#c9c6be 0) 0 0/1px 2px;transform:rotateX(90deg) translateZ(calc(var(--h)/2 - 4px))}
-#b i:nth-child(6){transform:rotateX(-90deg) translateZ(calc(var(--h)/2 - 4px))}
+body{height:100vh;background:#000;display:grid;place-items:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;perspective:1600px}
+/* skin: 108x74 px, faces unfolded Minecraft style. One skin pixel = --p css px */
+#b{--p:5px;--w:calc(44*var(--p));--h:calc(64*var(--p));--d:calc(10*var(--p));position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(-32deg)}
+#b i{position:absolute;left:50%;top:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;--x:var(--w);--y:var(--h);width:var(--x);height:var(--y);margin:calc(var(--y)/-2) 0 0 calc(var(--x)/-2);background:var(--s) calc(var(--u)*var(--p)*-1) calc(var(--v)*var(--p)*-1)/calc(108*var(--p)) calc(74*var(--p));image-rendering:pixelated}
+#b i:nth-child(1){--u:10;--v:10;transform:translateZ(calc(var(--d)/2))}
+#b i:nth-child(2){--u:64;--v:10;transform:rotateY(180deg) translateZ(calc(var(--d)/2))}
+#b i:nth-child(3){--u:0;--v:10;--x:var(--d);transform:rotateY(-90deg) translateZ(calc(var(--w)/2))}
+#b i:nth-child(4){--u:54;--v:10;--x:var(--d);transform:rotateY(90deg) translateZ(calc(var(--w)/2))}
+#b i:nth-child(5){--u:10;--v:0;--y:var(--d);transform:rotateX(90deg) translateZ(calc(var(--h)/2))}
+#b i:nth-child(6){--u:54;--v:0;--y:var(--d);transform:rotateX(-90deg) translateZ(calc(var(--h)/2))}
 html:not(.j) #b{animation:s 14s linear infinite}
 @keyframes s{to{transform:rotateX(-14deg) rotateY(328deg)}}
+label{position:fixed;bottom:14px;right:14px;color:#efede8;opacity:.5;font:12px Georgia,serif;letter-spacing:.2em;padding:10px}
+label input{display:none}
 </style></head>
-<body><div id="b" role="img" aria-label="A closed book. Drag to turn, pinch to zoom, double tap to reset."><i>ODES</i><i></i><i></i><i></i><i></i><i></i></div>
+<body style="--s:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGwAAABKCAYAAABek7HmAAACQElEQVR42u2dsWrCUBSGr0HEwTeIRWyppUI79QU6FDp2cerzdcriKDj0HRwUIyKCvoCzaKdAvL3apL2m55jvAylpQkny+Z977jXUislIo9HYB0FgtLDb7Yym891sNpUsx1Xz/NHhoK/i4l9e31Ser3dhYdg0mtB2vt6FrdcrVRen7XxJGAkjYSSMhJEwEkbCxFDJeiATZxkT50qtVttXq1WTfhljzHa7PXjV63UDykqiNoaDvgnDplmvV86f3YcnddcU8J4tQcKWi/hd4sW02p0PhCm5OVLfRJTEkoMwhEFhY9h8No6+rRZcXfe4TYKbjrv7x14ycXYJBGHCppMRkrQIu7nt9uylKWAMA8awEpfEtKRWu0O6NCXsnCwX8af9u1a784wSYWNYIsol59Q+OJGw6WQU2eXxnKLshCEuh7B0WfQpK8/NT4tD2iGB3XRYN46mQ7KwpAROJ6NoPhtHy0UcFZ0uO2mu5gRhDuy0nbFbxMJfhPlcS/QxBpGyHybOyVoiY5iiLrHoMpjebrU7WJEmLC1luYiR5KPpgBIK89EwMHkWljDKoTBhf0kZ6WIMo0vMm7IsiWG1XkBbn+WjE0QJnIfZ4lz7QNjEGTk0HQgDhAHCEAYIA3Vtvf0BZbKdLPwe258+BgpOmH3jXWLSx9jbIKwkuh4b4IkqwcJIl6Ax7FiC7Gc7XKUS/kGYa/zKsw209QgDhAHCEAYIA4QhDBAGCEMYIAwQdtH8erW+LP8n/iKEleEbGCiJ4AW+jkoZXzYzKWuOqdP6AAAAAElFTkSuQmCC)"><div id="b" role="img" aria-label="A closed book. Drag to turn, pinch to zoom, double tap to reset."><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<label>skin<input type="file" accept="image/png" id="f"></label>
 <script>{
 document.documentElement.className='j';
 let b=document.getElementById('b'),X=-14,Y=-32,Z=1,vx=0,vy=0,r=0,l=0,tap=0,p0=0,z0=1,P=new Map,M=Math;
@@ -26,11 +28,13 @@ let d=()=>b.style.transform=`scale(${Z*M.min(innerWidth/320,innerHeight/440,1.6)
 c=v=>M.max(.5,M.min(3,v)),k=v=>M.max(-80,M.min(80,v)),
 g=t=>{let s=M.min(48,t-(l||t)),f=.94**(s/16.7);l=t;vx*=f;vy*=f;Y+=vy*s;X=k(X+vx*s);d();r=M.abs(vx)+M.abs(vy)>.002?requestAnimationFrame(g):0},
 h=()=>{let a=[X,(Y%360+540)%360-180,Z],t0=performance.now(),e=t=>{let u=M.min(1,(t-t0)/600),q=1-(1-u)**3;X=a[0]+(-14-a[0])*q;Y=a[1]+(-32-a[1])*q;Z=a[2]+(1-a[2])*q;d();if(u<1)r=requestAnimationFrame(e)};cancelAnimationFrame(r);r=requestAnimationFrame(e)},
-o=document.body,on=(n,f,x)=>o.addEventListener(n,f,x),D=()=>{let[a,b]=[...P.values()];return M.hypot(a.x-b.x,a.y-b.y)};
-on('pointerdown',e=>{P.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp});cancelAnimationFrame(r);vx=vy=0;if(P.size>1){p0=D();z0=Z}else{if(e.timeStamp-tap<300)h();tap=e.timeStamp}});
+o=document.body,on=(n,f,x)=>b.parentNode.addEventListener(n,f,x),D=()=>{let[a,b]=[...P.values()];return M.hypot(a.x-b.x,a.y-b.y)};
+on('pointerdown',e=>{if(e.target.closest('label'))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp});cancelAnimationFrame(r);vx=vy=0;if(P.size>1){p0=D();z0=Z}else{if(e.timeStamp-tap<300)h();tap=e.timeStamp}});
 on('pointermove',e=>{let p=P.get(e.pointerId);if(!p)return;let x=e.clientX-p.x,y=e.clientY-p.y,s=M.max(1,e.timeStamp-p.t);p.x=e.clientX;p.y=e.clientY;p.t=e.timeStamp;if(P.size>1)Z=c(z0*D()/p0);else{Y+=x*.45;X=k(X-y*.45);vy=(vy+x*.45/s)/2;vx=(vx-y*.45/s)/2}d()});
 let u=e=>{if(!P.delete(e.pointerId))return;if(P.size)vx=vy=0;else if(M.abs(vx)+M.abs(vy)>.02){l=0;r=requestAnimationFrame(g)}};
 on('pointerup',u);on('pointercancel',u);
 on('wheel',e=>{e.preventDefault();Z=c(Z*M.exp(-e.deltaY*.0015));d()},{passive:!1});
 ['gesturestart','gesturechange'].map(n=>document.addEventListener(n,e=>e.preventDefault()));
+/* wear your own skin: any 108x74 png */
+document.getElementById('f').onchange=e=>{let f=e.target.files[0];f&&o.style.setProperty('--s',`url(${URL.createObjectURL(f)})`)};
 onresize=d;d()}</script></body></html>
