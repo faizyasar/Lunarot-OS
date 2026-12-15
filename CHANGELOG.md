@@ -4,7 +4,8 @@
 
 # ✦ 2026
 
-## 15/12 · build 0.26
+## 15/12 · build 0.27
+*   `[lunarot-os:f5779c3]` perf(book): odes.book drops to half its weight and turns smoothly on slow phones; the book also opens on its own at /odes
 *   `[lunarot-os:0dd3273]` feat(book): odes.book, the DEKA odes bound as a book you open and leaf through; cover and pages turn with anticipation, arcs, drag and settle
 
 ## 14/12 · build 0.25
