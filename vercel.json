@@ -23,6 +23,10 @@
     {
       "source": "/history",
       "destination": "/history.html"
+    },
+    {
+      "source": "/odes",
+      "destination": "/odes.html"
     }
   ]
 }
