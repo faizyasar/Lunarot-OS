@@ -1,174 +1,36 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="color-scheme" content="dark light">
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Book</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { height: 100%; background: #000; overflow: hidden; }
-  body {
-    display: grid; place-items: center;
-    touch-action: none; user-select: none; -webkit-user-select: none;
-    -webkit-tap-highlight-color: transparent;
-    font-family: Georgia, 'Times New Roman', serif; color: #efede8;
-  }
-  .stage { width: 100vw; height: 100vh; display: grid; place-items: center; perspective: 1600px; cursor: grab; }
-  .stage:active { cursor: grabbing; }
-
-  /* the book: W x H x D, centred on its own middle */
-  .book {
-    --w: 220px; --h: 316px; --d: 46px;
-    position: relative; width: var(--w); height: var(--h);
-    transform-style: preserve-3d;
-    transform: rotateX(-14deg) rotateY(-32deg);
-  }
-  .f { position: absolute; left: 50%; top: 50%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-
-  .front, .back { width: var(--w); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2); border-radius: 2px 4px 4px 2px; }
-  .front { transform: translateZ(calc(var(--d) / 2)); }
-  .back  { transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); border-radius: 4px 2px 2px 4px; }
-  .front, .back {
-    background: radial-gradient(90% 70% at 35% 25%, #1c1c1c, #080808 70%);
-    box-shadow: inset 0 0 0 1px rgba(239,237,232,0.12);
-  }
-  .front { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
-  .front::before { content: ''; position: absolute; inset: 12px 12px 12px 16px; border: 1px solid rgba(239,237,232,0.3); }
-  .seal { width: 84px; height: 84px; border: 1px solid rgba(239,237,232,0.75); border-radius: 50%; display: grid; place-items: center; margin-bottom: 14px; }
-  .seal::after { content: '\2726'; font-size: 20px; opacity: 0.8; }
-  .t { font-size: 20px; letter-spacing: 0.4em; padding-left: 0.4em; }
-  .s { font-size: 8px; letter-spacing: 0.5em; padding-left: 0.5em; opacity: 0.55; }
-
-  .spine {
-    width: var(--d); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--d) / -2);
-    transform: rotateY(-90deg) translateZ(calc(var(--w) / 2));
-    background: linear-gradient(90deg, #050505, #161616 50%, #050505);
-    display: grid; place-items: center;
-  }
-  .spine span { writing-mode: vertical-rl; font-size: 8px; letter-spacing: 0.5em; opacity: 0.6; }
-
-  /* page block: inset a little from the boards */
-  .fore, .top, .foot { background: repeating-linear-gradient(90deg, #e4e1da 0 1px, #c9c6be 1px 2px); }
-  .fore {
-    width: calc(var(--d) - 4px); height: calc(var(--h) - 8px);
-    margin: calc((var(--h) - 8px) / -2) 0 0 calc((var(--d) - 4px) / -2);
-    transform: rotateY(90deg) translateZ(calc(var(--w) / 2 - 4px));
-  }
-  .top, .foot {
-    width: calc(var(--w) - 6px); height: calc(var(--d) - 4px);
-    margin: calc((var(--d) - 4px) / -2) 0 0 calc((var(--w) - 6px) / -2 + 1px);
-    background: repeating-linear-gradient(0deg, #e4e1da 0 1px, #c9c6be 1px 2px);
-  }
-  .top  { transform: rotateX(90deg) translateZ(calc(var(--h) / 2 - 4px)); }
-  .foot { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2 - 4px)); }
-
-  .hint {
-    position: fixed; bottom: 18px; left: 0; right: 0; text-align: center;
-    font-size: 11px; letter-spacing: 0.3em; color: #efede8; opacity: 0.45; pointer-events: none;
-  }
-
-  /* no script (a file previewer): it turns by itself */
-  html:not(.js) .book { animation: spin 14s linear infinite; }
-  html:not(.js) .hint { display: none; }
-  @keyframes spin { from { transform: rotateX(-14deg) rotateY(0deg); } to { transform: rotateX(-14deg) rotateY(360deg); } }
-  @media (prefers-reduced-motion: reduce) { html:not(.js) .book { animation: none; } }
-</style>
-</head>
-<body>
-<div class="stage" id="stage" aria-label="A closed book. Drag to turn it, pinch to zoom, double tap to reset." role="img">
-  <div class="book" id="book">
-    <div class="f front"><div class="seal"></div><div class="t">ODES</div><div class="s">DEKA</div></div>
-    <div class="f back"></div>
-    <div class="f spine"><span>ODES · DEKA</span></div>
-    <div class="f fore"></div>
-    <div class="f top"></div>
-    <div class="f foot"></div>
-  </div>
-</div>
-<div class="hint">drag · pinch · double tap</div>
-<script>
-{
-  document.documentElement.classList.add('js');
-  const book = document.getElementById('book');
-  const stage = document.getElementById('stage');
-  const HOME = { rx: -14, ry: -32, z: 1 };
-  let rx = HOME.rx, ry = HOME.ry, z = HOME.z, vx = 0, vy = 0;
-  let raf = 0, last = 0, lastTap = 0;
-  const pts = new Map();
-  let pinch0 = 0, z0 = 1;
-
-  const fit = () => Math.min(innerWidth / 320, innerHeight / 440, 1.6);
-  const draw = () => {
-    book.style.transform = `scale(${(z * fit()).toFixed(3)}) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-  };
-  const clampZ = v => Math.max(0.5, Math.min(3, v));
-
-  /* after a flick the book keeps turning and slows to a stop */
-  const coast = t => {
-    const dt = Math.min(48, t - (last || t)); last = t;
-    const k = Math.pow(0.94, dt / 16.7);
-    vx *= k; vy *= k;
-    ry += vy * dt; rx = Math.max(-80, Math.min(80, rx + vx * dt));
-    draw();
-    if (Math.abs(vx) + Math.abs(vy) > 0.002) raf = requestAnimationFrame(coast);
-    else raf = 0;
-  };
-  const stop = () => { cancelAnimationFrame(raf); raf = 0; };
-
-  /* ease back to the resting view */
-  const home = () => {
-    stop();
-    const a = { rx, ry: ((ry % 360) + 540) % 360 - 180, z }, t0 = performance.now();
-    const step = t => {
-      const u = Math.min(1, (t - t0) / 600), e = 1 - Math.pow(1 - u, 3);
-      rx = a.rx + (HOME.rx - a.rx) * e; ry = a.ry + (HOME.ry - a.ry) * e; z = a.z + (HOME.z - a.z) * e;
-      draw();
-      if (u < 1) raf = requestAnimationFrame(step); else raf = 0;
-    };
-    raf = requestAnimationFrame(step);
-  };
-
-  stage.addEventListener('pointerdown', e => {
-    stage.setPointerCapture(e.pointerId);
-    pts.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp });
-    stop(); vx = vy = 0;
-    if (pts.size === 2) {
-      const [a, b] = [...pts.values()];
-      pinch0 = Math.hypot(a.x - b.x, a.y - b.y); z0 = z;
-    } else if (pts.size === 1) {
-      if (e.timeStamp - lastTap < 300) home();
-      lastTap = e.timeStamp;
-    }
-  });
-  stage.addEventListener('pointermove', e => {
-    const p = pts.get(e.pointerId);
-    if (!p) return;
-    const dx = e.clientX - p.x, dy = e.clientY - p.y, dt = Math.max(1, e.timeStamp - p.t);
-    p.x = e.clientX; p.y = e.clientY; p.t = e.timeStamp;
-    if (pts.size === 2) {
-      const [a, b] = [...pts.values()];
-      const d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (pinch0) z = clampZ(z0 * d / pinch0);
-    } else {
-      ry += dx * 0.45; rx = Math.max(-80, Math.min(80, rx - dy * 0.45));
-      vy = vy * 0.5 + (dx * 0.45 / dt) * 0.5; vx = vx * 0.5 + (-dy * 0.45 / dt) * 0.5;
-    }
-    draw();
-  });
-  const up = e => {
-    if (!pts.delete(e.pointerId)) return;
-    if (pts.size === 1) { pinch0 = 0; vx = vy = 0; return; }
-    if (pts.size === 0 && Math.abs(vx) + Math.abs(vy) > 0.02) { last = 0; raf = requestAnimationFrame(coast); }
-  };
-  stage.addEventListener('pointerup', up);
-  stage.addEventListener('pointercancel', up);
-  stage.addEventListener('wheel', e => { e.preventDefault(); z = clampZ(z * Math.exp(-e.deltaY * 0.0015)); draw(); }, { passive: false });
-  /* iOS Safari sends its own pinch as gesture events; keep the page itself still */
-  ['gesturestart', 'gesturechange'].forEach(n => document.addEventListener(n, e => e.preventDefault()));
-  addEventListener('resize', draw);
-  draw();
-}
-</script>
-</body>
-</html>
+*{margin:0;box-sizing:border-box}
+body{height:100vh;background:#000;color:#efede8;font:20px Georgia,serif;display:grid;place-items:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;perspective:1600px}
+#b{--w:220px;--h:316px;--d:46px;position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(-32deg)}
+#b i{position:absolute;left:50%;top:50%;backface-visibility:hidden;-webkit-backface-visibility:hidden;--x:var(--w);--y:var(--h);width:var(--x);height:var(--y);margin:calc(var(--y)/-2) 0 0 calc(var(--x)/-2);background:#0a0a0a}
+#b i:nth-child(1){transform:translateZ(calc(var(--d)/2));display:grid;place-content:center;text-align:center;letter-spacing:.4em;outline:1px solid #efede84d;outline-offset:-12px}
+#b i:nth-child(1):before{content:'\2726';display:block;width:84px;height:84px;line-height:84px;margin:0 auto 24px;border:1px solid #efede8bb;border-radius:50%;letter-spacing:0}
+#b i:nth-child(2){transform:rotateY(180deg) translateZ(calc(var(--d)/2))}
+#b i:nth-child(3){--x:var(--d);transform:rotateY(-90deg) translateZ(calc(var(--w)/2));background:linear-gradient(90deg,#050505,#181818,#050505)}
+#b i:nth-child(n+4){--x:calc(var(--d) - 4px);--y:calc(var(--h) - 8px);background:linear-gradient(90deg,#e4e1da 50%,#c9c6be 0) 0 0/2px 1px}
+#b i:nth-child(4){transform:rotateY(90deg) translateZ(calc(var(--w)/2 - 4px))}
+#b i:nth-child(n+5){--x:calc(var(--w) - 6px);--y:calc(var(--d) - 4px);background:linear-gradient(#e4e1da 50%,#c9c6be 0) 0 0/1px 2px;transform:rotateX(90deg) translateZ(calc(var(--h)/2 - 4px))}
+#b i:nth-child(6){transform:rotateX(-90deg) translateZ(calc(var(--h)/2 - 4px))}
+html:not(.j) #b{animation:s 14s linear infinite}
+@keyframes s{to{transform:rotateX(-14deg) rotateY(328deg)}}
+</style></head>
+<body><div id="b" role="img" aria-label="A closed book. Drag to turn, pinch to zoom, double tap to reset."><i>ODES</i><i></i><i></i><i></i><i></i><i></i></div>
+<script>{
+document.documentElement.className='j';
+let b=document.getElementById('b'),X=-14,Y=-32,Z=1,vx=0,vy=0,r=0,l=0,tap=0,p0=0,z0=1,P=new Map,M=Math;
+let d=()=>b.style.transform=`scale(${Z*M.min(innerWidth/320,innerHeight/440,1.6)})rotateX(${X}deg)rotateY(${Y}deg)`,
+c=v=>M.max(.5,M.min(3,v)),k=v=>M.max(-80,M.min(80,v)),
+g=t=>{let s=M.min(48,t-(l||t)),f=.94**(s/16.7);l=t;vx*=f;vy*=f;Y+=vy*s;X=k(X+vx*s);d();r=M.abs(vx)+M.abs(vy)>.002?requestAnimationFrame(g):0},
+h=()=>{let a=[X,(Y%360+540)%360-180,Z],t0=performance.now(),e=t=>{let u=M.min(1,(t-t0)/600),q=1-(1-u)**3;X=a[0]+(-14-a[0])*q;Y=a[1]+(-32-a[1])*q;Z=a[2]+(1-a[2])*q;d();if(u<1)r=requestAnimationFrame(e)};cancelAnimationFrame(r);r=requestAnimationFrame(e)},
+o=document.body,on=(n,f,x)=>o.addEventListener(n,f,x),D=()=>{let[a,b]=[...P.values()];return M.hypot(a.x-b.x,a.y-b.y)};
+on('pointerdown',e=>{P.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp});cancelAnimationFrame(r);vx=vy=0;if(P.size>1){p0=D();z0=Z}else{if(e.timeStamp-tap<300)h();tap=e.timeStamp}});
+on('pointermove',e=>{let p=P.get(e.pointerId);if(!p)return;let x=e.clientX-p.x,y=e.clientY-p.y,s=M.max(1,e.timeStamp-p.t);p.x=e.clientX;p.y=e.clientY;p.t=e.timeStamp;if(P.size>1)Z=c(z0*D()/p0);else{Y+=x*.45;X=k(X-y*.45);vy=(vy+x*.45/s)/2;vx=(vx-y*.45/s)/2}d()});
+let u=e=>{if(!P.delete(e.pointerId))return;if(P.size)vx=vy=0;else if(M.abs(vx)+M.abs(vy)>.02){l=0;r=requestAnimationFrame(g)}};
+on('pointerup',u);on('pointercancel',u);
+on('wheel',e=>{e.preventDefault();Z=c(Z*M.exp(-e.deltaY*.0015));d()},{passive:!1});
+['gesturestart','gesturechange'].map(n=>document.addEventListener(n,e=>e.preventDefault()));
+onresize=d;d()}</script></body></html>
