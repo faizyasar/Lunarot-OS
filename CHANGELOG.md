@@ -4,6 +4,9 @@
 
 # ✦ 2026
 
+## 15/12 · build 0.26
+*   `[lunarot-os:0dd3273]` feat(book): odes.book, the DEKA odes bound as a book you open and leaf through; cover and pages turn with anticipation, arcs, drag and settle
+
 ## 14/12 · build 0.25
 *   `[lunarot-os:7b76df4]` feat(tarot): new belly band paper; the wrap cracks and the band tears where you press, with weight and settle; flap and deck draw retimed; opening hints are marks
 
