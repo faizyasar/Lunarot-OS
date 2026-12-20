@@ -97,19 +97,19 @@ play=(T,to,done)=>{let t0=performance.now(),x0=X,y0=(Y%360+540)%360-180,end=M.ma
 /* opening riffles: the gaps start wide, close up through the middle and
    open again into the last leaf, each nudged at random so no two runs match */
 riffle=()=>{let s=5,iv=[1.3,1,.8,.7,.7,.8,1,1.3];return F.map((_,i)=>{let d=4.6+M.random()*.8,K=[[0,0],[s,0],[s+d,-180,'io']];if(i==N-1)K.push([s+d+1.2,-178.5,'o'],[s+d+2.4,-180,'i']);s+=(iv[i]||1)*(.85+M.random()*.3);return K})},
-/* a puff: out and up first, then the slow settle; where = fraction across the book's box */
-dust=(n,fx,fy,sp,bx=0)=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;let r=b.getBoundingClientRect(),x=r.left+r.width*fx,y=r.top+r.height*fy,U=$('u'),R=M.random;sp*=r.width;
- for(let i=0;i<n;i++){let m=document.createElement('i'),z=.8+R()*2.9,sx=x+(R()-.5)*sp,sy=y+(R()-.5)*sp*1.25,dx=(R()-.5)*260+bx*(.5+R()),up=-(30+R()*130),fa=90+R()*260,t=2600+R()*3400,tr=(a,b)=>`translate3d(${a}px,${b}px,0)`;
-  m.className=R()<.28?'l':'';m.style.cssText=`width:${z}px;height:${z}px;transform:${tr(sx,sy)}`;U.appendChild(m);
-  setTimeout(()=>{m.style.transition=`transform ${t}ms cubic-bezier(.15,.5,.35,1),opacity ${t}ms ease-out`;m.style.opacity=.16+R()*.6;m.style.transform=tr(sx+dx*.4,sy+up);
-   setTimeout(()=>{m.style.transition=`transform ${t}ms linear,opacity ${t*.8}ms ease-in`;m.style.opacity=0;m.style.transform=tr(sx+dx,sy+up+fa)},t*.34);
-   setTimeout(()=>m.remove(),t*1.6)},R()*340)}},
+/* the gust: shutting squeezes the air out of the fore-edge, and a few motes ride it out fast and flat, then lose the wind and settle */
+dust=n=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;let r=b.getBoundingClientRect(),U=$('u'),R=M.random,tr=(a,b)=>`translate3d(${a}px,${b}px,0)`;
+ for(let i=0;i<n;i++){let m=document.createElement('i'),z=.8+R()*2.4,top=R()<.35,room=M.max(40,innerWidth-r.right),sx=top?r.left+r.width*(.3+R()*.6):r.right-r.width*.06,sy=top?r.top+6:r.top+r.height*(.12+R()*.76),dx=top?(R()-.3)*80:(.25+R()*.75)*M.min(240,room),dy=top?-(50+R()*110):(R()-.5)*50,t1=420+R()*380,t2=2200+R()*1600;
+  m.className=R()<.3?'l':'';m.style.cssText=`width:${z}px;height:${z}px;transform:${tr(sx,sy)}`;U.appendChild(m);
+  setTimeout(()=>{m.style.transition=`transform ${t1}ms cubic-bezier(.05,.85,.25,1),opacity ${t1*.4}ms ease-out`;m.style.opacity=.3+R()*.5;m.style.transform=tr(sx+dx,sy+dy);
+   setTimeout(()=>{m.style.transition=`transform ${t2}ms cubic-bezier(.3,0,.6,1),opacity ${t2}ms ease-in`;m.style.opacity=0;m.style.transform=tr(sx+dx*1.25,sy+dy+40+R()*90)},t1);
+   setTimeout(()=>m.remove(),t1+t2+100)},R()*90)}},
 fr=1000/24,
 toggle=()=>{if(busy)return;open=!open;dir=open?1:0;
  if(open){let p=riffle(),e=p[N-1][p[N-1].length-1][0];play({p,
   q:[[0,1],[2,.985,'o'],[4,1]],
   c:[[0,0],[2,0],[5,-100,'io'],[8,-180,'i'],[9.5,-177,'o'],[11,-180,'i']],
-  o:[[0,0],[2,0],[e-2,1.015],[e,1]]},[-24,0]);setTimeout(()=>{dust(18,.02,.5,.3,-150);dust(10,.25,.5,.4)},8*fr);setTimeout(()=>dust(12,.5,.45,.18),e*fr)}
+  o:[[0,0],[2,0],[e-2,1.015],[e,1]]},[-24,0])}
  else{
   /* closing lifts the whole left half: the leaves lie inside the cover, so the top leaf leads and the cover comes last */
   let C0=[[0,-180],[1,-177,'o'],[5,-85,'io'],[8,0,'i'],[9.5,-2,'o'],[11,0,'i']];
@@ -117,7 +117,7 @@ toggle=()=>{if(busy)return;open=!open;dir=open?1:0;
   play({p:F.map((_,i)=>sh(C0,.15*(N-i))),
   q:[[0,1],[9.5,1],[10.5,.985,'o'],[12.5,1]],
   c:sh(C0,.15*(N+1)),
-  o:[[0,1],[1,1],[10.5,-.015],[12.5,0]]},[-14,-32]);setTimeout(()=>{dust(24,.97,.5,.35,150);dust(10,.5,0,.4)},(8+.15*(N+1))*fr)}},
+  o:[[0,1],[1,1],[10.5,-.015],[12.5,0]]},[-14,-32]);setTimeout(()=>dust(14),(8+.15*(N+1))*fr)}},
 on=(n,f,x)=>document.body.addEventListener(n,f,x),D=()=>{let[a,b]=[...P.values()];return M.hypot(a.x-b.x,a.y-b.y)};
 on('pointerdown',e=>{if(e.target.closest('label'))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp,x0:e.clientX,y0:e.clientY,t0:e.timeStamp});if(!busy)cancelAnimationFrame(r);vx=vy=0;if(P.size>1){p0=D();z0=Z}});
 on('pointermove',e=>{let p=P.get(e.pointerId);if(!p)return;let x=e.clientX-p.x,y=e.clientY-p.y,s=M.max(1,e.timeStamp-p.t);p.x=e.clientX;p.y=e.clientY;p.t=e.timeStamp;if(P.size>1)Z=c(z0*D()/p0);else if(!busy){Y+=x*.45;X=k(X-y*.45);vy=(vy+x*.45/s)/2;vx=(vx-y*.45/s)/2}d()});
