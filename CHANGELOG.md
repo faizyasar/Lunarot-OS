@@ -4,7 +4,8 @@
 
 # ✦ 2026
 
-## 21/12 · build 0.31
+## 21/12 · build 0.32
+*   `[lunarot-os:56ae5b1]` fix(tarot.draw): after bind the deck stays blurred and fades as the cards deal; no going back into focus
 *   `[lunarot-os:0a883ba]` feat(tarot.draw): a bridge from the deck to the draw; it sharpens on bind, dissolves into the stack and deals, no second shuffle
 *   `[lunarot-os:51ab0f6]` fix(tarot.draw): the deck keeps its true colour, riffles once, and stays blurred behind the gate
 *   `[lunarot-os:553a314]` feat(tarot.draw): one tap runs the unboxing, the deck is riffled twice, then it blurs away to the gate
