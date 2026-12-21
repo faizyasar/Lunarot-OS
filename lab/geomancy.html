@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>geomancy — lab</title>
+<style>
+  :root{--ink:#000;--ash:#080808;--bone:#efede8;--surface:#fff}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--ink);color:var(--bone);font-family:"Cormorant Garamond",Georgia,serif;line-height:1.5}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+  main{max-width:980px;margin:0 auto;padding:48px 20px 96px}
+  h1{font-weight:400;font-size:34px;margin:0 0 6px}
+  h2{font-weight:400;font-size:22px;margin:56px 0 14px;display:flex;align-items:center;gap:12px}
+  h2 .mono{color:rgba(239,237,232,.45)}
+  p{margin:0 0 12px;font-size:18px;max-width:640px}
+  a{color:var(--bone)}
+  svg.g{width:24px;height:32px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:square;stroke-linejoin:miter;overflow:visible}
+  svg.f{width:22px;height:40px;fill:currentColor}
+
+  /* sheet */
+  .sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1px;background:rgba(239,237,232,.14);border:1px solid rgba(239,237,232,.14)}
+  .cell{background:var(--ink);padding:16px 14px;display:grid;grid-template-columns:22px 34px 1fr;gap:10px;align-items:center}
+  .cell svg.g{width:30px;height:40px}
+  .cell .nm{font-size:19px}
+  .cell .pl{color:rgba(239,237,232,.5);font-family:"Noto Sans Symbols","Segoe UI Symbol",serif;font-size:13px}
+
+  /* eli5 */
+  details.eli5{margin:3px 0}
+  details.eli5 summary{cursor:pointer;color:rgba(239,237,232,.62)}
+  details.eli5 summary .g{width:10px;height:13px;stroke-width:2.6;vertical-align:-2px;margin-right:8px;opacity:.7}
+  details.eli5 p{font-size:17px;margin:6px 0 12px 18px;color:rgba(239,237,232,.85)}
+  details.eli5 p a{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10px;letter-spacing:.1em;opacity:.5;margin-left:6px}
+
+  /* sprinkles */
+  .demo{border:1px solid rgba(239,237,232,.18);background:var(--ash);margin-top:12px}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;border-bottom:1px solid rgba(239,237,232,.18)}
+  .bar .marks{display:flex;gap:7px;opacity:.55}
+  .bar .marks svg{width:9px;height:12px;stroke-width:2.8}
+  .body{padding:22px 24px}
+  .rule{display:flex;align-items:center;gap:14px;margin:22px 0;opacity:.5}
+  .rule::before,.rule::after{content:"";flex:1;height:1px;background:currentColor;opacity:.5}
+  .rule svg{width:12px;height:16px;stroke-width:2.4}
+  ul.gl{list-style:none;padding:0;margin:0}
+  ul.gl li{display:flex;gap:12px;align-items:baseline;font-size:18px;margin:4px 0}
+  ul.gl li svg{width:9px;height:12px;stroke-width:2.8;flex:none;opacity:.6;position:relative;top:1px}
+  .cast{display:flex;gap:18px;align-items:center}
+  .cast .fig{display:flex;gap:10px;align-items:center}
+  .cast svg.f{width:16px;height:30px;opacity:.85}
+  .spin{display:inline-flex;width:14px;height:18px;vertical-align:-3px}
+  .spin svg{width:14px;height:18px;stroke-width:2.4}
+  .field{position:relative;height:220px;overflow:hidden;border-top:1px solid rgba(239,237,232,.18)}
+  .field svg{position:absolute;stroke-width:1.6;opacity:.07}
+  .field .msg{position:absolute;inset:0;display:grid;place-items:center;font-size:22px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Geomancy</h1>
+  <p class="mono" style="opacity:.5">lab · not on the site</p>
+
+  <h2>The sixteen <span class="mono">figure · sign · planet</span></h2>
+  <div class="sheet" id="sheet"></div>
+
+  <h2>ELI5 <span class="mono">dossier format</span></h2>
+  <div id="eli5"></div>
+
+  <h2>Sprinkled <span class="mono">samples</span></h2>
+  <div class="demo">
+    <div class="bar"><span class="mono">tarot.draw</span><span class="marks" id="marks"></span></div>
+    <div class="body">
+      <p class="mono" style="opacity:.5;margin-bottom:10px">today's figure</p>
+      <div class="cast" id="cast"></div>
+      <div class="rule" id="rule"></div>
+      <ul class="gl" id="list"></ul>
+      <div class="rule" id="rule2"></div>
+      <p class="mono" style="opacity:.6">reading <span class="spin" id="spin"></span></p>
+    </div>
+    <div class="field" id="field"><div class="msg">The sand remembers.</div></div>
+  </div>
+</main>
+
+<script>
+// rows top to bottom (fire, air, water, earth): 1 = one dot, 2 = two dots
+const F = [
+  ["via","Via","The way",[1,1,1,1],"☽","A road. Everything is moving and nothing stays put, so whatever you asked about is going to change."],
+  ["populus","Populus","The people",[2,2,2,2],"☽","A crowd. It has no mind of its own and goes along with whatever is around it, good or bad."],
+  ["conjunctio","Conjunctio","Joining",[2,1,1,2],"☿","Two things meeting. People, ideas or paths come together here."],
+  ["albus","Albus","White",[2,2,1,2],"☿","Calm and clear. A quiet, sensible head. Good for thinking, too gentle for a fight."],
+  ["puella","Puella","The girl",[1,2,1,1],"♀","Kind, pretty and pleasant, but she can change her mind."],
+  ["amissio","Amissio","Loss",[1,2,1,2],"♀","Something slipping through your fingers. Bad for keeping, good for letting go."],
+  ["fortuna-major","Fortuna Major","Greater luck",[2,2,1,1],"☉","Big luck that lasts, because it comes from inside you."],
+  ["fortuna-minor","Fortuna Minor","Lesser luck",[1,1,2,2],"☉","Help from outside. It comes fast and leaves fast, so use it quickly."],
+  ["puer","Puer","The boy",[1,1,2,1],"♂","Brave and hot-headed. Rushes in first, thinks after."],
+  ["rubeus","Rubeus","Red",[2,1,2,2],"♂","Anger and passion, boiling over. Usually a warning."],
+  ["acquisitio","Acquisitio","Gain",[2,1,2,1],"♃","Getting something. Things are coming in, not going out."],
+  ["laetitia","Laetitia","Joy",[1,2,2,2],"♃","Happiness, and looking up. The best news for health."],
+  ["carcer","Carcer","Prison",[1,2,2,1],"♄","Stuck and held in. Bad if you want to move, good if you want to stay safe."],
+  ["tristitia","Tristitia","Sorrow",[2,2,2,1],"♄","Sadness, sinking down. Heavy, but heavy things are also steady, like a foundation."],
+  ["caput","Caput Draconis","The dragon's head",[2,1,1,1],"☊","A door in. A beginning, good for anything you are starting."],
+  ["cauda","Cauda Draconis","The dragon's tail",[1,1,1,2],"☋","A door out. An ending, good for anything you want finished."],
+];
+
+// one sign per figure, redrawn from the plate in Barrett's The Magus (1801). viewBox 0 0 24 32
+const G = {
+  "via":"<circle cx='12' cy='5' r='2.6'/><circle cx='12' cy='12.3' r='2.6'/><circle cx='12' cy='19.6' r='2.6'/><circle cx='12' cy='27' r='2.6'/>",
+  "populus":"<rect x='5' y='3' width='14' height='26'/><path d='M5 11.7H19M5 20.3H19'/>",
+  "conjunctio":"<path d='M5 3H19M5 29H19M6 3L18 29M18 3L6 29'/>",
+  "albus":"<rect x='6' y='3' width='12' height='10'/><path d='M12 13V28M6 28H18'/>",
+  "puella":"<path d='M12 3L17 10L12 17L7 10Z M12 17V29M7 23H17'/>",
+  "amissio":"<circle cx='12' cy='6' r='3'/><rect x='5' y='12' width='14' height='16'/><path d='M12 9V12M5 12L19 28'/>",
+  "fortuna-major":"<path d='M5 3H19L12 17Z M12 17V28M7 28H17'/>",
+  "fortuna-minor":"<path d='M12 3V20M6 9H18M7 20H17L12 29Z'/>",
+  "puer":"<path d='M6 3L12 11L18 3M12 11V29M6 19H18'/>",
+  "rubeus":"<rect x='8.5' y='3' width='7' height='8'/><rect x='5' y='11' width='14' height='17'/><path d='M5 11L12 28L19 11'/>",
+  "acquisitio":"<path d='M4 3H20M8 3V29M16 3V29M8 14H16'/>",
+  "laetitia":"<path d='M5 29V14L12 3L19 14V29Z M5 21H19'/>",
+  "carcer":"<rect x='6' y='9' width='12' height='14'/><path d='M12 3V29'/>",
+  "tristitia":"<path d='M4 4H20L12 29Z M7 11H17M9.5 18H14.5'/>",
+  "caput":"<path d='M12 3V29M5 4H19M7 12H17M9 20H15'/>",
+  "cauda":"<path d='M12 3V19M8 7H16M6 13H18M12 19L5 29M12 19L19 29'/>",
+};
+
+const ns = "http://www.w3.org/2000/svg";
+const sign = (k,cls="g") => `<svg class="${cls}" viewBox="0 0 24 32" aria-hidden="true">${G[k]}</svg>`;
+function dots(rows){
+  let s = "";
+  rows.forEach((n,i)=>{ const y = 5 + i*10;
+    if(n===1) s += `<circle cx="11" cy="${y}" r="2.4"/>`;
+    else s += `<circle cx="5.5" cy="${y}" r="2.4"/><circle cx="16.5" cy="${y}" r="2.4"/>`; });
+  return `<svg class="f" viewBox="0 0 22 40" aria-hidden="true">${s}</svg>`;
+}
+
+// sheet
+document.getElementById("sheet").innerHTML = F.map(([k,name,,rows,pl]) =>
+  `<div class="cell">${dots(rows)}${sign(k)}<div><div class="nm">${name}</div><div class="pl">${pl}</div></div></div>`).join("");
+
+// eli5, in the dossier's "?? term :: text :: link" shape
+const E = [
+  ["Geomancy","Fortune telling with dirt. You make four rows of quick random marks in sand or soil, count whether each row is odd or even, and the pattern of ones and twos makes one of sixteen figures. Each figure has a meaning.","https://en.wikipedia.org/wiki/Geomancy"],
+  ["Geomantic figure","A little stack of four rows, each row one dot or two. There are only sixteen ways to stack them, so there are sixteen figures, and each belongs to a planet.","https://en.wikipedia.org/wiki/Geomancy"],
+  ["Geomantic characters","Old secret signs for each figure, made by joining its dots up in different ways. Barrett printed a whole page of them in The Magus in 1801.","https://en.wikipedia.org/wiki/The_Magus_(book)"],
+  ...F.map(([k,name,gloss,,,t]) => [`${name}`, `${gloss}. ${t}`, "https://en.wikipedia.org/wiki/Geomancy", k]),
+];
+document.getElementById("eli5").innerHTML = E.map(([t,txt,href,k]) =>
+  `<details class="eli5"><summary class="mono">${k?sign(k):""}${t}</summary><p>${txt}<a href="${href}" target="_blank" rel="noopener">source</a></p></details>`).join("");
+
+// sprinkles
+const keys = F.map(f=>f[0]);
+const day = Math.floor(Date.now()/864e5);
+const pick = n => F[((n % 16) + 16) % 16];
+document.getElementById("marks").innerHTML = [3,7,14].map(i=>sign(keys[(day+i)%16])).join("");
+const today = pick(day);
+document.getElementById("cast").innerHTML =
+  `<div class="fig">${dots(today[3])}${sign(today[0])}</div><div><div style="font-size:22px">${today[1]}</div><div style="opacity:.6">${today[2]}. ${today[5]}</div></div>`;
+document.getElementById("rule").innerHTML = sign(today[0]);
+document.getElementById("rule2").innerHTML = sign("conjunctio");
+document.getElementById("list").innerHTML = [["fortuna-major","The Sun"],["laetitia","Jupiter"],["carcer","Saturn"]]
+  .map(([k,t])=>`<li>${sign(k)}<span>${t}</span></li>`).join("");
+let si = 0; const spin = document.getElementById("spin");
+const tick=()=>{ spin.innerHTML = sign(keys[si++ % 16]); }; tick(); setInterval(tick, 420);
+const field = document.getElementById("field");
+for(let i=0;i<46;i++){
+  const d = document.createElement("div");
+  d.innerHTML = sign(keys[(i*7)%16]);
+  const s = d.firstChild, sz = 12 + (i*13)%22;
+  s.style.cssText = `left:${(i*37)%100}%;top:${(i*53)%100}%;width:${sz}px;height:${sz*4/3}px;transform:rotate(${(i%5-2)*6}deg)`;
+  field.appendChild(s);
+}
+</script>
+</body>
+</html>
