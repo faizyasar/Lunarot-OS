@@ -4,7 +4,8 @@
 
 # ✦ 2026
 
-## 21/12 · build 0.36
+## 21/12 · build 0.37
+*   `[lunarot-os:0a6c4b1]` feat(tarot.draw): re-draw shuffles with the same afterimages as the deck, straight on from the knocks into the deal
 *   `[lunarot-os:8c4a8fe]` feat(tarot.draw): re-draw knocks the pile three times before it is shuffled, and the riffle swaps in and out of the real cards without a pale or empty frame
 *   `[lunarot-os:bb1d929]` feat(tarot.draw): new opening. The film flies off, the deck rises in one arc, the band snaps, three knocks, a magic shuffle with afterimages, a slow blurred shuffle behind the login, then it unblurs and deals the three cards onto the draw
 *   `[lunarot-os:606655e]` fix(tarot.draw): no more open-and-close; the deck is cut instead of riffled, the torn band falls away first, and after login the three cards stay where they land
