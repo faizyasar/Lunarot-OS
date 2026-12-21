@@ -77,7 +77,7 @@ cv=0,sq=1,o=0,open=0,busy=0,mg=0,pr=0,pq=0,
 fit=()=>{let c=M.min(innerWidth/320,innerHeight/440,1.6),w=M.min(innerWidth/520,innerHeight/440,1.6);return c+(w-c)*o},
 /* open, each half rests a little up off the spine: t is 0 for the right half, 1 for the left */
 V=0,hg=t=>`translateZ(-25px)rotateY(${V*(2*t-1)}deg)translateZ(25px)`,
-d=()=>{V=10*M.max(0,M.min(1,o));b.style.transform=`scale(${Z*fit()})rotateX(${X}deg)rotateY(${Y}deg)translateX(${o*110}px)scale(${1+(1-sq)/2},${sq})`;let CT=hg(-cv/180)+`translateZ(${25-50*(-cv/180)}px)rotateY(${cv}deg)`;C.style.transform=CT;
+d=()=>{V=10*M.max(0,M.min(1,o));b.style.transform=`scale(${Z*fit()})rotateX(${X}deg)rotateY(${Y}deg)translateX(${o*110}px)scale(${1+(1-sq)/2},${sq})`;let shut=!busy&&!open&&cv==0,CT=hg(-cv/180)+`translateZ(${25-50*(-cv/180)}px)rotateY(${cv}deg)`;C.style.transform=CT;
  /* how much of the half block has gone over, in leaves */
  let n=mg?N:A.reduce((s,a)=>s-a/180,0),rt=24-B*n,lt=-26+B*n,R=rt+25,Lt=(lt+25)*Math.max(0,Math.min(1,(-cv-170)/10)),w=220,h=320,[e1,t1,o1,e2,t2,o2]=K,r0=hg(0),l1=hg(1),q=3;b.firstChild.style.transform=r0+'translate3d(220px,0,-27.5px)rotateY(180deg)';$('g').style.transform=r0+'translateZ(-1.2px)';
  face(e1,R,h-2*q,r0+`translate3d(${w-q}px,${q}px,${rt}px)rotateY(90deg)`);face(t1,w-q,R,r0+`translate3d(0,${q}px,-25px)rotateX(90deg)`);face(o1,w-q,R,r0+`translate3d(0,${h-q}px,${rt}px)rotateX(-90deg)`);
@@ -91,7 +91,7 @@ d=()=>{V=10*M.max(0,M.min(1,o));b.style.transform=`scale(${Z*fit()})rotateX(${X}
  /* spine arc: from the back board's joint to the cover's, bulging outward */
  let tc=-cv/180,ph=V*(2*tc-1)*M.PI/180,zc=50-50*tc+2.5,Ax=0,Az=-27.5,Bx=zc*M.sin(ph),Bz=zc*M.cos(ph)-25,dx=Bx-Ax,dz=Bz-Az,L=M.hypot(dx,dz)||1e-3,nx=-dz/L,nz=dx/L,bu=.14*L,pt=s=>[Ax+dx*s+nx*bu*4*s*(1-s),Az+dz*s+nz*bu*4*s*(1-s)],acc=0;
  SP.forEach((e,i)=>{let[x0,z0]=pt(i/5),[x1,z1]=pt((i+1)/5),sl=M.hypot(x1-x0,z1-z0),th=M.atan2(-(z1-z0),x1-x0);face(e,sl+.6,h,`translate3d(${x0}px,0,${z0}px)rotateY(${th}rad)`);e.style.backgroundPosition=`${-acc*50/(L*1.05)}px -50px`;acc+=sl});
- F.forEach((e,i)=>{A[i]=M.max(A[i],cv);if(mg){e.style.display=i<N-1?'none':'';if(i==N-1){e.style.transform=CT+`translateZ(${-1-i*B}px)`;e.lastChild.style.transform='';e.style.setProperty('--k',0)}return}e.style.display='';let a=A[i],t=-a/180,zr=24-i*B,zl=-25+(i+1)*B-1;e.style.transform=hg(t)+`translateZ(${zr+(zl-zr)*t}px)rotateY(${a}deg)`;e.lastChild.style.transform=`rotateY(${dir*20*M.sin(t*M.PI)}deg)`;e.style.setProperty('--k',(.22*M.sin(t*M.PI)).toFixed(3))})},
+ F.forEach((e,i)=>{A[i]=M.max(A[i],cv);if(mg){e.style.display=i<N-1?'none':'';if(i==N-1){e.style.transform=CT+`translateZ(${-1-i*B}px)`;e.lastChild.style.transform='';e.style.setProperty('--k',0)}return}e.style.display=shut?'none':'';let a=A[i],t=-a/180,zr=24-i*B,zl=-25+(i+1)*B-1;e.style.transform=hg(t)+`translateZ(${zr+(zl-zr)*t}px)rotateY(${a}deg)`;e.lastChild.style.transform=`rotateY(${dir*20*M.sin(t*M.PI)}deg)`;e.style.setProperty('--k',(.22*M.sin(t*M.PI)).toFixed(3))})},
 c=v=>M.max(.5,M.min(3,v)),k=v=>M.max(-80,M.min(80,v)),
 g=t=>{let s=M.min(48,t-(l||t)),f=.94**(s/16.7);l=t;vx*=f;vy*=f;Y+=vy*s;X=k(X+vx*s);d();r=M.abs(vx)+M.abs(vy)>.002?requestAnimationFrame(g):0},
 /* keys are [frame, value, ease] at 24 fps; each ease shapes the way into its key */
