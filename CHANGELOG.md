@@ -4,7 +4,8 @@
 
 # ✦ 2026
 
-## 21/12 · build 0.33
+## 21/12 · build 0.34
+*   `[lunarot-os:606655e]` fix(tarot.draw): no more open-and-close; the deck is cut instead of riffled, the torn band falls away first, and after login the three cards stay where they land
 *   `[lunarot-os:17bd71b]` feat(tarot.draw): the opening runs in half the time; flap, draw and band overlap and it goes straight to the gate
 *   `[lunarot-os:56ae5b1]` fix(tarot.draw): after bind the deck stays blurred and fades as the cards deal; no going back into focus
 *   `[lunarot-os:0a883ba]` feat(tarot.draw): a bridge from the deck to the draw; it sharpens on bind, dissolves into the stack and deals, no second shuffle
