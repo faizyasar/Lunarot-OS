@@ -1562,13 +1562,19 @@
       at(240, function () { flap.click(); });
       at(560, function () { flap.click(); });
       at(1420, function () { band.click(); });
-      at(1700, function () { shuffle(2, function () {
+      at(1700, function () { introShuffle(function () {
         at(120, function () { document.body.classList.add('lab-done'); idle(); });
       }); });
     }
     // ---- shuffle lab: each style is one forward motion that ends squared ----
     var STYLE = (location.hash.split('-')[1] || 'graceful');
-    function shuffle(times, done) {
+    // the intro riffle plays at this share of its written speed
+    var INTRO_RATE = 0.62;
+    function introShuffle(cb) { shuffle(1, cb, INTRO_RATE); }
+    function shuffle(times, done, rate) {
+      rate = rate || 1;
+      var whenDone = done;
+      if (rate !== 1) done = function () {};
       var n = cards.length;
       var z = function (k) { return 'translateZ(' + ((k - (n - 1) / 2) * 0.85).toFixed(2) + 'px)'; };
       // where each card sits in the deck carries over from one shuffle to the next
@@ -1801,6 +1807,13 @@
       };
       (S[STYLE] || S.graceful)();
       window.__pos = pos;
+      if (rate !== 1) {
+        var as = [];
+        cards.forEach(function (el) { as = as.concat(el.getAnimations()); });
+        as = as.concat(deckEl.getAnimations());
+        as.forEach(function (a) { a.updatePlaybackRate ? a.updatePlaybackRate(rate) : (a.playbackRate = rate); });
+        Promise.all(as.map(function (a) { return a.finished.catch(function () {}); })).then(function () { whenDone(); });
+      }
     }
     // behind the login the deck keeps going: the same riffle at a fraction of
     // the speed, a breath between each, until the page is told to stop
@@ -1811,12 +1824,7 @@
         if (!idleOn) return;
         var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (still) return;
-        shuffle(1, function () {});
-        var as = [];
-        cards.forEach(function (el) { as = as.concat(el.getAnimations()); });
-        as = as.concat(deckEl.getAnimations());
-        as.forEach(function (a) { a.updatePlaybackRate ? a.updatePlaybackRate(0.38) : (a.playbackRate = 0.38); });
-        Promise.all(as.map(function (a) { return a.finished.catch(function () {}); })).then(function () { setTimeout(again, 450); });
+        shuffle(1, function () { setTimeout(again, 450); }, 0.38);
       })();
     }
     window.addEventListener('message', function (e) { if (e.data && e.data.type === 'LUNAROT_TAROT_IDLE_STOP') idleOn = 0; });
