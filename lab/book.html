@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Book</title>
+<link rel="preload" href="pages.webp" as="image" type="image/webp" fetchpriority="high">
 <style>
 *{margin:0;box-sizing:border-box}
 body{height:100vh;background:#000;display:grid;place-items:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;perspective:1600px}
@@ -72,7 +73,7 @@ pg=(e,n,ox,gr)=>{let k=n-1;e.style.background=`${gr?gr+',':''}var(--pg,none) ${-
 _p=F.forEach((e,i)=>{let[a,v,o]=e.children,[c,w]=o.children,g='linear-gradient(90deg,#0004,#0000 24%)';pg(a,2*i+1,0,g);pg(c,2*i+1,107.5);pg(v,2*i+2,108.5,'linear-gradient(270deg,#0004,#0000 24%)');pg(w,2*i+2,0)}),
 _g=pg($('g'),19,0,'linear-gradient(90deg,#0004,#0000 12%)'),
 X=-14,Y=-32,Z=1,_=F[0].classList.add('ep'),vx=0,vy=0,r=0,l=0,p0=0,z0=1,P=new Map,
-cv=0,sq=1,o=0,open=0,busy=0,
+cv=0,sq=1,o=0,open=0,busy=0,pr=0,pq=0,
 fit=()=>{let c=M.min(innerWidth/320,innerHeight/440,1.6),w=M.min(innerWidth/520,innerHeight/440,1.6);return c+(w-c)*o},
 /* open, each half rests a little up off the spine: t is 0 for the right half, 1 for the left */
 V=0,hg=t=>`translateZ(-25px)rotateY(${V*(2*t-1)}deg)translateZ(25px)`,
@@ -109,7 +110,7 @@ dust=n=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;let r=b
    setTimeout(()=>{m.style.transition=`transform ${t2}ms cubic-bezier(.3,0,.6,1),opacity ${t2}ms ease-in`;m.style.opacity=0;m.style.transform=tr(sx+dx*1.25,sy+dy+40+R()*90)},t1);
    setTimeout(()=>m.remove(),t1+t2+100)},R()*90)}},
 fr=1000/24,
-toggle=()=>{if(busy)return;open=!open;dir=open?1:0;
+toggle=()=>{if(!pr){pq=1;return}if(busy)return;open=!open;dir=open?1:0;
  if(open){let p=riffle(),e=p[N-1][p[N-1].length-1][0];play({p,
   q:[[0,1],[2,.985,'o'],[4,1]],
   c:[[0,0],[2,0],[5,-100,'io'],[8,-180,'i'],[9.5,-177,'o'],[11,-180,'i']],
@@ -134,7 +135,9 @@ on('wheel',e=>{e.preventDefault();Z=c(Z*M.exp(-e.deltaY*.0015));d()},{passive:!1
 ['gesturestart','gesturechange'].map(n=>document.addEventListener(n,e=>e.preventDefault()));
 /* the sharp skin follows once it has loaded */
 let own=0,hi=new Image;hi.onload=()=>own||document.body.style.setProperty('--s','url(skin-cats.webp)');hi.src='skin-cats.webp';
-let po=0,pi=new Image;pi.onload=()=>po||document.body.style.setProperty('--pg','url(pages.webp)');pi.src='pages.webp';
+/* the pages must be inked before the book can open: a tap that comes early waits for them */
+let po=0,pi=new Image,ready=()=>{if(pr)return;pr=1;pq&&toggle()};pi.src='pages.webp';
+pi.decode().then(()=>po||document.body.style.setProperty('--pg','url(pages.webp)')).catch(()=>0).then(()=>requestAnimationFrame(()=>requestAnimationFrame(ready)));
 $('pf').onchange=e=>{let f=e.target.files[0];f&&(po=1)&&document.body.style.setProperty('--pg',`url(${URL.createObjectURL(f)})`)};
 /* wear your own skin: any image in the map's 108:74 shape */
 $('f').onchange=e=>{let f=e.target.files[0];f&&(own=1)&&document.body.style.setProperty('--s',`url(${URL.createObjectURL(f)})`)};
