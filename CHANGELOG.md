@@ -4,7 +4,8 @@
 
 # ✦ 2026
 
-## 21/12 · build 0.26
+## 21/12 · build 0.27
+*   `[lunarot-os:1db929c]` feat(boot): the code shower on the way in is now the sea curse from The Lighthouse
 *   `[lunarot-os:cbe7135]` feat(metamorphosis): the welcome, the thanks and the workshop log given more context
 
 ## 14/12 · build 0.25
