@@ -4,7 +4,8 @@
 
 # ✦ 2026
 
-## 21/12 · build 0.27
+## 21/12 · build 0.28
+*   `[lunarot-os:0e1fb5e]` feat(tarot.draw): sacred-draw.bin is now tarot.draw and opens on the sealed deck; tear the band to reach the draw
 *   `[lunarot-os:1db929c]` feat(boot): the code shower on the way in is now the sea curse from The Lighthouse
 *   `[lunarot-os:cbe7135]` feat(metamorphosis): the welcome, the thanks and the workshop log given more context
 
