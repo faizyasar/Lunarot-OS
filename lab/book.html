@@ -95,7 +95,7 @@ d=()=>{V=10*M.max(0,M.min(1,o));b.style.transform=`scale(${Z*fit()})rotateX(${X}
 c=v=>M.max(.5,M.min(3,v)),k=v=>M.max(-80,M.min(80,v)),
 g=t=>{let s=M.min(48,t-(l||t)),f=.94**(s/16.7);l=t;vx*=f;vy*=f;Y+=vy*s;X=k(X+vx*s);d();r=M.abs(vx)+M.abs(vy)>.002?requestAnimationFrame(g):0},
 /* keys are [frame, value, ease] at 24 fps; each ease shapes the way into its key */
-E={i:t=>t*t*t,o:t=>1-(1-t)**3,io:t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2},
+E={p:t=>t<.5?2*t*t:1-2*(1-t)**2,i:t=>t*t*t,o:t=>1-(1-t)**3,io:t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2},
 at=(K,f)=>{if(f<=K[0][0])return K[0][1];for(let n=1;n<K.length;n++)if(f<=K[n][0]){let[a,v]=K[n-1],[e,w,z]=K[n];return v+(w-v)*E[z||'io']((f-a)/(e-a))}return K[K.length-1][1]},
 play=(T,to,done)=>{let t0=performance.now(),x0=X,y0=(Y%360+540)%360-180,end=M.max(...[T.c,T.q,T.o,...T.p].map(K=>K[K.length-1][0]));busy=1;cancelAnimationFrame(r);vx=vy=0;
  let step=()=>{let f=(performance.now()-t0)/(1000/24);if(matchMedia('(prefers-reduced-motion:reduce)').matches)f=end;
@@ -119,13 +119,12 @@ toggle=()=>{if(!pr){pq=1;return}if(busy)return;open=!open;dir=open?1:0;
   c:[[0,0],[2,0],[5,-100,'io'],[8,-180,'i'],[9.5,-177,'o'],[11,-180,'i']],
   o:[[0,0],[2,0],[e-2,1.015],[e,1]]},[-24,0])}
  else{
-  /* closing lifts the whole left half: the leaves lie inside the cover, so the top leaf leads and the cover comes last */
-  let C0=[[0,-180],[1,-177,'o'],[5,-85,'io'],[8,0,'i'],[9.5,-2,'o'],[11,0,'i']];
-  let sh=(K,t)=>[[0,-180],...K.slice(1).map(([f,v,z])=>[f+t,v,z])];
+  /* closing is one unbroken swing: cover, left block and view share a single curve, slow at both ends */
+  let T=10,C0=[[0,-180],[T,0,'p']];
   mg=1;play({p:F.map(()=>[[0,-180]]),
-  q:[[0,1],[9.5,1],[10.5,.985,'o'],[12.5,1]],
+  q:[[0,1],[T,1]],
   c:C0,
-  o:[[0,1],[1,1],[10.5,-.015],[12.5,0]]},[-14,-32],()=>{mg=0;A.fill(0);d()});setTimeout(()=>dust(14),8*fr)}},
+  o:[[0,1],[T,0,'p']]},[-14,-32],()=>{mg=0;A.fill(0);d()});setTimeout(()=>dust(14),T*fr)}},
 on=(n,f,x)=>document.body.addEventListener(n,f,x),D=()=>{let[a,b]=[...P.values()];return M.hypot(a.x-b.x,a.y-b.y)};
 on('pointerdown',e=>{if(e.target.closest('label'))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp,x0:e.clientX,y0:e.clientY,t0:e.timeStamp});if(!busy)cancelAnimationFrame(r);vx=vy=0;if(P.size>1){p0=D();z0=Z}});
 on('pointermove',e=>{let p=P.get(e.pointerId);if(!p)return;let x=e.clientX-p.x,y=e.clientY-p.y,s=M.max(1,e.timeStamp-p.t);p.x=e.clientX;p.y=e.clientY;p.t=e.timeStamp;if(P.size>1)Z=c(z0*D()/p0);else if(!busy){Y+=x*.45;X=k(X-y*.45);vy=(vy+x*.45/s)/2;vx=(vx-y*.45/s)/2}d()});
