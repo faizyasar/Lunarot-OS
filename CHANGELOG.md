@@ -4,7 +4,8 @@
 
 # ✦ 2026
 
-## 21/12 · build 0.29
+## 21/12 · build 0.30
+*   `[lunarot-os:51ab0f6]` fix(tarot.draw): the deck keeps its true colour, riffles once, and stays blurred behind the gate
 *   `[lunarot-os:553a314]` feat(tarot.draw): one tap runs the unboxing, the deck is riffled twice, then it blurs away to the gate
 *   `[lunarot-os:0e1fb5e]` feat(tarot.draw): sacred-draw.bin is now tarot.draw and opens on the sealed deck; tear the band to reach the draw
 *   `[lunarot-os:1db929c]` feat(boot): the code shower on the way in is now the sea curse from The Lighthouse
