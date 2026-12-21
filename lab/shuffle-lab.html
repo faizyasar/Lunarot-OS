@@ -1570,7 +1570,7 @@
 
     var auto = 0;
     document.addEventListener('click', function (e) {
-      if (!e.isTrusted || (e.target.closest && e.target.closest('#lab'))) return;
+      if (!e.isTrusted || (e.target.closest && e.target.closest('#lab, #mock-gate'))) return;
       if (auto) { e.stopPropagation(); e.preventDefault(); return; }
       if (state === 'wrapped' && !(e.target.closest && e.target.closest('#wrap'))) { e.stopPropagation(); wrap.click(); }
     }, true);
@@ -1904,6 +1904,61 @@
       })();
     }
     window.addEventListener('message', function (e) { if (e.data && e.data.type === 'LUNAROT_TAROT_IDLE_STOP') idleOn = 0; });
+    // after login: the blur lifts, the pass in progress finishes at full
+    // speed, and the top three cards are dealt out across the table
+    var dealt = 0;
+    function afterLogin(onDealt) {
+      if (dealt) return; dealt = 1;
+      idleOn = 0;
+      try { parent.postMessage({ type: 'LUNAROT_TAROT_UNBLUR' }, '*'); } catch (e) {}
+      document.body.classList.remove('lab-done');
+      var as = deckEl.getAnimations({ subtree: true }).filter(function (a) {
+        return a.playState === 'running' && a.effect && a.effect.getTiming().iterations !== Infinity;
+      });
+      as.forEach(function (a) { a.updatePlaybackRate ? a.updatePlaybackRate(1) : (a.playbackRate = 1); });
+      var t0 = performance.now();
+      Promise.all(as.map(function (a) { return a.finished.catch(function () {}); })).then(function () {
+        // give the blur time to lift before the cards go
+        setTimeout(function () { deal(onDealt); }, Math.max(120, 650 - (performance.now() - t0)));
+      });
+    }
+    function deal(onDealt) {
+      var n = cards.length, pos = window.__pos || cards.map(function (_, i) { return i; });
+      var z = function (k) { return (k - (n - 1) / 2) * 0.85; };
+      var top = cards.map(function (_, i) { return i; }).sort(function (a, b) { return pos[b] - pos[a]; }).slice(0, 3);
+      var X = [-235, 0, 235], Y = 172, Z = 70, FLY = 780, STAG = 210, N = 22;
+      var easeIO = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+      var GH = [[40, 0.4], [85, 0.26], [135, 0.14], [190, 0.06]];
+      top.forEach(function (ci, j) {
+        var el = cards[ci], zp = z(pos[ci]), K = [];
+        for (var s = 0; s <= N; s++) {
+          var e = easeIO(s / N), arc = Math.sin(Math.PI * e);
+          var x = X[j] * e, y = Y * e - 46 * arc, zz = zp + (Z - zp) * e + 40 * arc;
+          K.push({ transform: 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + zz.toFixed(1) + 'px) rotateX(' + (8 * e).toFixed(2) + 'deg) rotateZ(' + ((1 - j) * 9 * arc).toFixed(1) + 'deg)' });
+        }
+        var fin = K[K.length - 1].transform, delay = j * STAG;
+        el.style.transition = 'none';
+        var an = el.animate(K, { duration: FLY, delay: delay, fill: 'forwards' });
+        an.onfinish = function () { el.style.transform = fin; an.cancel(); };
+        GH.forEach(function (g) {
+          var gh = el.cloneNode(true);
+          gh.style.opacity = 0; gh.style.pointerEvents = 'none';
+          el.parentNode.insertBefore(gh, el);
+          var a1 = gh.animate(K, { duration: FLY, delay: delay + g[0], fill: 'both' });
+          gh.animate([{ opacity: 0 }, { opacity: g[1], offset: 0.12 }, { opacity: g[1], offset: 0.8 }, { opacity: 0 }],
+            { duration: FLY, delay: delay + g[0], fill: 'both' });
+          a1.onfinish = function () { gh.remove(); };
+        });
+      });
+      // the rest of the deck and the box fall away behind them
+      var rest = [].slice.call(document.querySelectorAll('#box .bface, #flap, .deck-edge, .minor-proxy'))
+        .concat(cards.filter(function (_, i) { return top.indexOf(i) < 0; }));
+      rest.forEach(function (el) {
+        el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: 620, delay: 160, easing: 'ease-in', fill: 'forwards' });
+      });
+      setTimeout(function () { onDealt && onDealt(); }, 2 * STAG + FLY + 60);
+    }
+    window.addEventListener('message', function (e) { if (e.data && e.data.type === 'LUNAROT_TAROT_DEAL') afterLogin(); });
   })();
   deckEl.addEventListener('click', function (e) {
     if (state === 'unbanded') {
@@ -2247,7 +2302,7 @@ body.lab-done #lab-note{opacity:1}
 body.lab-done .viewport{filter:blur(14px);opacity:.5}
 #mock-gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:28px;z-index:9999;opacity:0;pointer-events:none;transition:opacity .6s ease .35s;font:10px 'JetBrains Mono',monospace;letter-spacing:.3em;color:#000;text-transform:uppercase}
 #mock-gate div{width:64px;text-align:center}#mock-gate i{display:block;width:64px;height:64px;border:1px solid #000;margin-bottom:10px;background:#080808}
-body.lab-done #mock-gate{opacity:1}
+body.lab-done #mock-gate{opacity:1;pointer-events:auto}#mock-gate div{cursor:pointer}body.lab-dealt #mock-gate{opacity:0!important;pointer-events:none}
 html{background:#efede8}
 </style>
 <div id="lab-note">tap the deck</div>
@@ -2258,6 +2313,7 @@ if(location.hash.indexOf('#intro')!==0){location.replace('#intro-magic');locatio
 S.forEach(function(s){var a=document.createElement('a');a.textContent=s+(s==='cut'?' (now)':'');if(s===cur)a.className='on';
 a.addEventListener('click',function(e){e.stopPropagation();location.hash='#intro-'+s;location.reload()},true);L.appendChild(a)});
 L.addEventListener('click',function(e){e.stopPropagation()},true);
-new MutationObserver(function(){if(document.body.classList.contains('lab-done'))document.getElementById('lab-note').textContent='login stand-in · the deck keeps shuffling behind it'}).observe(document.body,{attributes:true});
+var G=document.getElementById('mock-gate');G.addEventListener('click',function(e){e.stopPropagation();if(!document.body.classList.contains('lab-done'))return;document.body.classList.add('lab-dealt');document.getElementById('lab-note').textContent='';window.postMessage({type:'LUNAROT_TAROT_DEAL'},'*')},true);
+new MutationObserver(function(){if(document.body.classList.contains('lab-done')&&!document.body.classList.contains('lab-dealt'))document.getElementById('lab-note').textContent='login stand-in · tap guest or admin'}).observe(document.body,{attributes:true});
 })();</script>
 </body></html>
