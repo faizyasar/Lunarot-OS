@@ -1524,6 +1524,29 @@
      twice and squared, then the OS is told and takes it from there. */
   if (location.hash.indexOf('#intro') === 0) (function () {
     document.documentElement.classList.add('intro');
+    // one arc out of the box instead of a jump up and a second move down:
+    // the deck rises clear of the box, then floats forward into the hand,
+    // with a single ease over the whole path
+    drawDeck = function () {
+      buildCards();
+      goCam('drawn');
+      state = 'drawn';
+      setHint();
+      var N = 28, K = [], DUR = 880;
+      var ease = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+      var bz = function (s, a, b, c, d) { var u = 1 - s; return u * u * u * a + 3 * u * u * s * b + 3 * u * s * s * c + s * s * s * d; };
+      for (var i = 0; i <= N; i++) {
+        var s = ease(i / N);
+        var y = bz(s, 18, -380, -390, -140);
+        var f = Math.min(1, Math.max(0, (s - 0.42) / 0.58)), zf = f * f * (3 - 2 * f);
+        K.push({ transform: 'translate3d(0,' + y.toFixed(1) + 'px,' + (190 * zf).toFixed(1) + 'px) rotateX(' + (-8 * zf).toFixed(2) + 'deg)' });
+      }
+      deckEl.style.transition = 'none';
+      scene.classList.add('drawn');
+      var an = deckEl.animate(K, { duration: DUR, easing: 'linear' });
+      an.onfinish = function () { deckEl.style.transition = ''; };
+    };
+
     var auto = 0;
     document.addEventListener('click', function (e) {
       if (!e.isTrusted || (e.target.closest && e.target.closest('#lab'))) return;
@@ -1538,13 +1561,13 @@
       // the deck shoots out before the flap settles, the band snaps as it lands
       at(240, function () { flap.click(); });
       at(560, function () { flap.click(); });
-      at(1180, function () { band.click(); });
-      at(1360, function () { shuffle(2, function () {
+      at(1420, function () { band.click(); });
+      at(1700, function () { shuffle(2, function () {
         at(120, function () { document.body.classList.add('lab-done'); });
       }); });
     }
     // ---- shuffle lab: each style is one forward motion that ends squared ----
-    var STYLE = (location.hash.split('-')[1] || 'disney');
+    var STYLE = (location.hash.split('-')[1] || 'graceful');
     function shuffle(times, done) {
       var n = cards.length;
       var z = function (k) { return 'translateZ(' + ((k - (n - 1) / 2) * 0.85).toFixed(2) + 'px)'; };
@@ -1567,6 +1590,58 @@
         setTimeout(done, after + 260);
       }
       var S = {
+        // the same riffle, unhurried: the deck dips, the halves float apart on
+        // soft arcs, the cards fall home in a stream, the deck bows and eases flat
+        graceful: function () {
+          var h = Math.ceil(n / 2), byPos = []; pos.forEach(function (p, i) { byPos[p] = i; });
+          var A = byPos.slice(0, h), B = byPos.slice(h), out = [], a = 0, b = 0, fa = Math.random() < 0.5;
+          while (a < A.length || b < B.length) {
+            var take = 1;
+            for (var t = 0; t < take; t++) {
+              if ((fa && a < A.length) || b >= B.length) { if (a < A.length) out.push(A[a++]); }
+              else out.push(B[b++]);
+            }
+            fa = !fa;
+          }
+          var next = []; out.forEach(function (ci, k) { next[ci] = k; });
+          var T = 1720, o = function (ms) { return ms / T; };
+          var tf = function (x, y, k, rz, sx, sy, rx) {
+            return 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) ' + z(k) +
+              (rx ? ' rotateX(' + rx.toFixed(1) + 'deg)' : '') + ' rotateZ(' + (rz || 0).toFixed(1) + 'deg) scale(' + (sx || 1) + ',' + (sy || 1) + ')';
+          };
+          cards.forEach(function (el, i) {
+            var inA = pos[i] < h, d = inA ? -1 : 1, sx = 70 * d, r = 4.5 * d, p = pos[i], k = next[i];
+            var L = 720 + k / (n - 1) * 560;
+            el._t = z(k);
+            play(el, [
+              { transform: tf(0, 0, p), offset: 0 },
+              { transform: tf(0, 0, p), offset: o(160), easing: 'cubic-bezier(0.45, 0, 0.25, 1)' },
+              { transform: tf(sx * 0.7, -24, p, r * 1.1), offset: o(380), easing: 'cubic-bezier(0.4, 0, 0.3, 1)' },
+              { transform: tf(sx, -12, p, r), offset: o(520), easing: 'cubic-bezier(0.45, 0, 0.55, 1)' },
+              { transform: tf(sx * 0.97, -9, p, r * 0.95), offset: o(L - 170), easing: 'cubic-bezier(0.45, 0, 0.55, 0.7)' },
+              { transform: tf(sx * 0.45, -22, k, r * 0.4), offset: o(L - 85), easing: 'cubic-bezier(0.3, 0.4, 0.4, 1)' },
+              { transform: tf(0, 0.8, k), offset: o(L), easing: 'cubic-bezier(0.3, 0, 0.4, 1)' },
+              { transform: tf(0, 0, k), offset: o(L + 90) },
+              { transform: tf(0, 0, k), offset: o(1380), easing: 'cubic-bezier(0.45, 0, 0.55, 1)' },
+              { transform: tf(0, -9 - k * 0.2, k, 0, 1, 1, 8 + k * 0.15), offset: o(1530), easing: 'cubic-bezier(0.45, 0, 0.3, 1)' },
+              { transform: tf(0, 1, k, 0, 1, 1, -0.8), offset: o(1650), easing: 'ease-in-out' },
+              { transform: tf(0, 0, k), offset: 1 }
+            ], T);
+          });
+          pos = next;
+          // the deck only breathes: a slight dip as the halves lift, a slight
+          // give as the bow lets go
+          var T2 = 1760, q = function (ms) { return ms / T2; };
+          deckEl.animate([
+            { scale: '1 1', translate: '0 0', offset: 0, easing: 'cubic-bezier(0.45, 0, 0.55, 1)' },
+            { scale: '1.015 0.985', translate: '0 4px', offset: q(170), easing: 'cubic-bezier(0.45, 0, 0.55, 1)' },
+            { scale: '1 1', translate: '0 0', offset: q(420) },
+            { scale: '1 1', translate: '0 0', offset: q(1600), easing: 'cubic-bezier(0.45, 0, 0.55, 1)' },
+            { scale: '1.012 0.99', translate: '0 2px', offset: q(1660), easing: 'cubic-bezier(0.45, 0, 0.55, 1)' },
+            { scale: '1 1', translate: '0 0', offset: 1 }
+          ], { duration: T2 });
+          setTimeout(done, T2 + 20);
+        },
         // cartoon riffle: the deck crouches, the halves leap apart and stretch,
         // hang, the cards hop home one by one, the deck bows, overshoots flat
         // and wobbles still
@@ -1723,7 +1798,7 @@
           square(GAP + D + 20);
         }
       };
-      (S[STYLE] || S.disney)();
+      (S[STYLE] || S.graceful)();
     }
   })();
   deckEl.addEventListener('click', function (e) {
@@ -2068,8 +2143,8 @@ html{background:#efede8}
 </style>
 <div id="lab-note">tap the deck</div>
 <div id="lab"></div>
-<script>(function(){var S=['disney','overhand','riffle','wash','cut'],cur=(location.hash.split('-')[1]||'disney'),L=document.getElementById('lab');
-if(location.hash.indexOf('#intro')!==0){location.replace('#intro-disney');location.reload();return}
+<script>(function(){var S=['graceful','disney','overhand','riffle','wash','cut'],cur=(location.hash.split('-')[1]||'graceful'),L=document.getElementById('lab');
+if(location.hash.indexOf('#intro')!==0){location.replace('#intro-graceful');location.reload();return}
 S.forEach(function(s){var a=document.createElement('a');a.textContent=s+(s==='cut'?' (now)':'');if(s===cur)a.className='on';
 a.addEventListener('click',function(e){e.stopPropagation();location.hash='#intro-'+s;location.reload()},true);L.appendChild(a)});
 L.addEventListener('click',function(e){e.stopPropagation()},true);
