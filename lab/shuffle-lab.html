@@ -1546,6 +1546,27 @@
       var an = deckEl.animate(K, { duration: DUR, easing: 'linear' });
       an.onfinish = function () { deckEl.style.transition = ''; };
     };
+    // three knocks on the deck before it is shuffled, to knock the bad luck
+    // off after opening: it gives under the knuckle, springs back, and a
+    // little dust shakes loose each time, a bit more on the last
+    function knock(i) {
+      deckEl.animate([
+        { translate: '0 0', scale: '1', easing: 'cubic-bezier(0.55, 0, 0.9, 0.45)' },
+        { translate: '0 9px', scale: '0.95', offset: 0.28, easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' },
+        { translate: '0 -2px', scale: '1.012', offset: 0.66, easing: 'ease-in-out' },
+        { translate: '0 0', scale: '1' }
+      ], { duration: 260 });
+      var r = deckEl.getBoundingClientRect();
+      if (!r.width) return;
+      var cx = r.left + r.width / 2, cy = r.top + r.height * 0.42;
+      burstDust(6 + i * 5, cx, cy, 70 + i * 20);
+      // the rap spreads out from the knuckle as a thin ring of ink
+      var ring = document.createElement('div');
+      ring.style.cssText = 'position:fixed;left:' + cx + 'px;top:' + cy + 'px;width:8px;height:8px;transform:translate(-50%,-50%);border:1.5px solid #fff;mix-blend-mode:difference;border-radius:50%;pointer-events:none;z-index:50';
+      document.body.appendChild(ring);
+      ring.animate([{ width: '8px', height: '8px', opacity: 0.9 }, { width: (150 + i * 50) + 'px', height: (150 + i * 50) + 'px', opacity: 0 }],
+        { duration: 620, easing: 'cubic-bezier(0.15, 0.6, 0.3, 1)' }).onfinish = function () { ring.remove(); };
+    }
 
     var auto = 0;
     document.addEventListener('click', function (e) {
@@ -1562,7 +1583,10 @@
       at(240, function () { flap.click(); });
       at(560, function () { flap.click(); });
       at(1420, function () { band.click(); });
-      at(1700, function () { introShuffle(function () {
+      at(1820, function () { knock(0); });
+      at(2100, function () { knock(1); });
+      at(2380, function () { knock(2); });
+      at(2700, function () { introShuffle(function () {
         at(120, function () { document.body.classList.add('lab-done'); idle(); });
       }); });
     }
