@@ -1567,10 +1567,10 @@
       }); });
     }
     // ---- shuffle lab: each style is one forward motion that ends squared ----
-    var STYLE = (location.hash.split('-')[1] || 'graceful');
+    var STYLE = (location.hash.split('-')[1] || 'magic');
     // the intro riffle plays at this share of its written speed
     var INTRO_RATE = 0.62;
-    function introShuffle(cb) { shuffle(1, cb, INTRO_RATE); }
+    function introShuffle(cb) { shuffle(1, cb, STYLE === 'magic' ? 1 : INTRO_RATE); }
     function shuffle(times, done, rate) {
       rate = rate || 1;
       var whenDone = done;
@@ -1597,6 +1597,60 @@
         setTimeout(done, after + 260);
       }
       var S = {
+        // magic: the cards leave the deck one by one in a random order and
+        // swing round it, out to one side and back in on the front, each
+        // trailed by its own fading afterimages
+        magic: function () {
+          // eight cards fly, one after another; the rest close up silently behind
+          var M = 8, all = pos.map(function (_, i) { return i; }).sort(function () { return Math.random() - 0.5; });
+          var fly = all.slice(0, M), stay = all.slice(M).sort(function (a, b) { return pos[a] - pos[b]; });
+          var next = [];
+          stay.forEach(function (ci, k) { next[ci] = k; });
+          fly.forEach(function (ci, k) { next[ci] = n - M + k; });
+          stay.forEach(function (ci) { rest(cards[ci], z(next[ci])); });
+          var order = fly;
+          var FLY = 920, STAG = 210, N = 22, R = 150;
+          var easeIO = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+          var GH = [[40, 0.42], [80, 0.3], [120, 0.2], [165, 0.12], [215, 0.06]];
+          var last = 0;
+          order.forEach(function (ci, k) {
+            var el = cards[ci], p = pos[ci], side = k % 2 ? -1 : 1, kk = next[ci];
+            var zp = (p - (n - 1) / 2) * 0.85, zk = (kk - (n - 1) / 2) * 0.85;
+            var K = [];
+            for (var j = 0; j <= N; j++) {
+              var th = Math.PI * easeIO(j / N), sn = Math.sin(th);
+              var x = side * R * sn, y = -16 * sn, zz = zp + (zk + 70 * sn - zp) * (1 - Math.cos(th)) / 2 + 40 * sn;
+              K.push({ transform: 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + zz.toFixed(1) + 'px) rotateY(' + (-side * 28 * sn).toFixed(1) + 'deg) rotateZ(' + (side * 7 * sn).toFixed(1) + 'deg)' });
+            }
+            var delay = k * STAG;
+            last = delay + FLY;
+            el._t = z(kk);
+            play(el, K, FLY, delay);
+            // the afterimages run the same path a beat behind, fading in and out
+            GH.forEach(function (g) {
+              var gh = el.cloneNode(true);
+              gh.classList.add('ghost');
+              gh.style.transform = z(p);
+              gh.style.opacity = 0;
+              gh.style.pointerEvents = 'none';
+              el.parentNode.insertBefore(gh, el);
+              var a1 = gh.animate(K, { duration: FLY, delay: delay + g[0], fill: 'both' });
+              gh.animate([{ opacity: 0 }, { opacity: g[1], offset: 0.12 }, { opacity: g[1], offset: 0.8 }, { opacity: 0 }],
+                { duration: FLY, delay: delay + g[0], fill: 'both' });
+              a1.onfinish = function () { gh.remove(); };
+            });
+          });
+          pos = next;
+          var T2 = last + 60, q = function (ms) { return ms / T2; };
+          deckEl.animate([
+            { scale: '1 1', translate: '0 0', offset: 0, easing: 'cubic-bezier(0.45, 0, 0.55, 1)' },
+            { scale: '1.01 0.99', translate: '0 3px', offset: q(240), easing: 'cubic-bezier(0.45, 0, 0.55, 1)' },
+            { scale: '1 1', translate: '0 0', offset: q(T2 - 300), easing: 'cubic-bezier(0.45, 0, 0.55, 1)' },
+            { scale: '1.01 0.992', translate: '0 2px', offset: q(T2 - 120), easing: 'ease-out' },
+            { scale: '1 1', translate: '0 0', offset: 1 }
+          ], { duration: T2 });
+          setTimeout(done, T2 + 20);
+        },
         // the same riffle, unhurried: the deck dips, the halves float apart on
         // soft arcs, the cards fall home in a stream, the deck bows and eases flat
         graceful: function () {
@@ -1805,12 +1859,10 @@
           square(GAP + D + 20);
         }
       };
-      (S[STYLE] || S.graceful)();
+      (S[STYLE] || S.magic)();
       window.__pos = pos;
       if (rate !== 1) {
-        var as = [];
-        cards.forEach(function (el) { as = as.concat(el.getAnimations()); });
-        as = as.concat(deckEl.getAnimations());
+        var as = deckEl.getAnimations({ subtree: true });
         as.forEach(function (a) { a.updatePlaybackRate ? a.updatePlaybackRate(rate) : (a.playbackRate = rate); });
         Promise.all(as.map(function (a) { return a.finished.catch(function () {}); })).then(function () { whenDone(); });
       }
@@ -2177,8 +2229,8 @@ html{background:#efede8}
 <div id="lab-note">tap the deck</div>
 <div id="mock-gate"><div><i></i>guest</div><div><i></i>admin</div></div>
 <div id="lab"></div>
-<script>(function(){var S=['graceful','disney','overhand','riffle','wash','cut'],cur=(location.hash.split('-')[1]||'graceful'),L=document.getElementById('lab');
-if(location.hash.indexOf('#intro')!==0){location.replace('#intro-graceful');location.reload();return}
+<script>(function(){var S=['magic','graceful','disney','overhand','riffle','wash','cut'],cur=(location.hash.split('-')[1]||'magic'),L=document.getElementById('lab');
+if(location.hash.indexOf('#intro')!==0){location.replace('#intro-magic');location.reload();return}
 S.forEach(function(s){var a=document.createElement('a');a.textContent=s+(s==='cut'?' (now)':'');if(s===cur)a.className='on';
 a.addEventListener('click',function(e){e.stopPropagation();location.hash='#intro-'+s;location.reload()},true);L.appendChild(a)});
 L.addEventListener('click',function(e){e.stopPropagation()},true);
