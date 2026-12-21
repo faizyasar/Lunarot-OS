@@ -29,7 +29,7 @@ body{height:100vh;background:#000;display:grid;place-items:center;overflow:hidde
 #c em:first-child:after,#b>i:first-child:after{content:'';position:absolute;top:0;bottom:0;left:9px;width:5px;background:linear-gradient(90deg,#0000,#0007 45%,#fff3 70%,#0000)}
 #b>i:first-child:after{left:auto;right:9px;transform:scaleX(-1)}
 /* endpaper pasted down inside the cover, leather turned in round its edge */
-#c em:last-child:after{content:'';position:absolute;inset:7px 7px 7px 3px;background:var(--pg,none) -871px -949px/1085px 1256px no-repeat,repeating-linear-gradient(45deg,#0000 0 5px,#0000000d 5px 6px),#e9e4d8;box-shadow:0 0 0 999px #0000}
+#c em:last-child:after{content:'';position:absolute;inset:7px 3px 7px 7px;background:var(--pg,none) -4px -4px/1085px 1256px no-repeat,repeating-linear-gradient(45deg,#0000 0 5px,#0000000d 5px 6px),#e9e4d8;box-shadow:0 0 0 999px #0000}
 /* headbands: stitched ends of the spine, ink and bone */
 #b i.hb{background:repeating-linear-gradient(180deg,#efede8 0 1.6px,#000 1.6px 3.2px)}
 /* the ribbon: lies down the middle page and hangs out of the foot */
@@ -68,8 +68,10 @@ mk=(c,st)=>{let e=document.createElement('i');e.className='k '+c;e.style.cssText
 SP=[...Array(5)].map(()=>mk('s')),BE=[mk('',"--u:107.5;--v:10;filter:brightness(.7)"),mk('',"--u:64;--v:10;filter:brightness(.8)"),mk('',"--u:64;--v:73.5;filter:brightness(.6)")],HB=[...Array(4)].map(()=>mk('hb')),
 /* one face of a block: size, then where it sits */
 face=(e,w,h,t)=>{e.style.display=w>.4&&h>.4?'':'none';e.style.width=w+'px';e.style.height=h+'px';e.style.transform=t},
-/* pages come from one atlas, 5x4 cells of 217x314, page n in cell n-1; the cell's gutter edge meets the spine */
-pg=(e,n,ox,gr)=>{let k=n-1;e.style.background=`${gr?gr+',':''}var(--pg,none) ${-((k%5)*217+ox)}px ${-((k/5|0)*314)}px/1085px 1256px no-repeat,${n<3?'#e9e4d8':'#e8dfca'}`},
+/* pages come from one atlas, 5x4 cells of 217x314. Neighbouring cells read as facing pages:
+   cell 1 is the pastedown inside the cover, then page n sits in cell n+1, except 11 and the 12|13 spread */
+CM=[1,2,3,4,5,6,7,8,9,10,11,14,12,13,15,16,17,18,19,20],
+pg=(e,n,ox,gr)=>{let k=CM[n]-1;e.style.background=`${gr?gr+',':''}var(--pg,none) ${-((k%5)*217+ox)}px ${-((k/5|0)*314)}px/1085px 1256px no-repeat,${n<3?'#e9e4d8':'#e8dfca'}`},
 _p=F.forEach((e,i)=>{let[a,v,o]=e.children,[c,w]=o.children,g='linear-gradient(90deg,#0004,#0000 24%)';pg(a,2*i+1,0,g);pg(c,2*i+1,107.5);pg(v,2*i+2,108.5,'linear-gradient(270deg,#0004,#0000 24%)');pg(w,2*i+2,0)}),
 _g=pg($('g'),19,0,'linear-gradient(90deg,#0004,#0000 12%)'),
 X=-14,Y=-32,Z=1,_=F[0].classList.add('ep'),vx=0,vy=0,r=0,l=0,p0=0,z0=1,P=new Map,
