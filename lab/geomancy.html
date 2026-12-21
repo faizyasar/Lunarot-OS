@@ -19,8 +19,8 @@
   svg.f{width:22px;height:40px;fill:currentColor}
 
   /* sheet */
-  .sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1px;background:rgba(239,237,232,.14);border:1px solid rgba(239,237,232,.14)}
-  .cell{background:var(--ink);padding:16px 14px;display:grid;grid-template-columns:22px 34px 1fr;gap:10px;align-items:center}
+  .sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px 18px}
+  .cell{padding:0;display:grid;grid-template-columns:22px 34px 1fr;gap:10px;align-items:center}
   .cell svg.g{width:30px;height:40px}
   .cell .nm{font-size:19px}
   .cell .pl{color:rgba(239,237,232,.5);font-family:"Noto Sans Symbols","Segoe UI Symbol",serif;font-size:13px}
@@ -33,11 +33,11 @@
   details.eli5 p a{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10px;letter-spacing:.1em;opacity:.5;margin-left:6px}
 
   /* sprinkles */
-  .demo{border:1px solid rgba(239,237,232,.18);background:var(--ash);margin-top:12px}
-  .bar{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;border-bottom:1px solid rgba(239,237,232,.18)}
+  .demo{margin-top:12px}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:0 0 10px}
   .bar .marks{display:flex;gap:7px;opacity:.55}
   .bar .marks svg{width:9px;height:12px;stroke-width:2.8}
-  .body{padding:22px 24px}
+  .body{padding:22px 0}
   .rule{display:flex;align-items:center;gap:14px;margin:22px 0;opacity:.5}
   .rule::before,.rule::after{content:"";flex:1;height:1px;background:currentColor;opacity:.5}
   .rule svg{width:12px;height:16px;stroke-width:2.4}
@@ -49,7 +49,7 @@
   .cast svg.f{width:16px;height:30px;opacity:.85}
   .spin{display:inline-flex;width:14px;height:18px;vertical-align:-3px}
   .spin svg{width:14px;height:18px;stroke-width:2.4}
-  .field{position:relative;height:220px;overflow:hidden;border-top:1px solid rgba(239,237,232,.18)}
+  .field{position:relative;height:220px;overflow:hidden;-webkit-mask-image:radial-gradient(ellipse at center,#000 45%,transparent 75%);mask-image:radial-gradient(ellipse at center,#000 45%,transparent 75%)}
   .field svg{position:absolute;stroke-width:1.6;opacity:.07}
   .field .msg{position:absolute;inset:0;display:grid;place-items:center;font-size:22px}
 </style>
