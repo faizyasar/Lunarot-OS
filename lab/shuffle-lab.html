@@ -1938,12 +1938,12 @@
     }
     window.addEventListener('message', function (e) { if (e.data && e.data.type === 'LUNAROT_TAROT_IDLE_STOP') idleOn = 0; });
     // after login: the blur lifts, the pass in progress finishes at full
-    // speed, and the top three cards are dealt out across the table
+    // speed, and the top three cards are dealt out across the table. Given
+    // the page's own three cards (rects), they land exactly on them.
     var dealt = 0;
-    function afterLogin(onDealt) {
+    function afterLogin(rects) {
       if (dealt) return; dealt = 1;
       idleOn = 0;
-      try { parent.postMessage({ type: 'LUNAROT_TAROT_UNBLUR' }, '*'); } catch (e) {}
       document.body.classList.remove('lab-done');
       var as = deckEl.getAnimations({ subtree: true }).filter(function (a) {
         return a.playState === 'running' && a.effect && a.effect.getTiming().iterations !== Infinity;
@@ -1951,28 +1951,82 @@
       as.forEach(function (a) { a.updatePlaybackRate ? a.updatePlaybackRate(1) : (a.playbackRate = 1); });
       var t0 = performance.now();
       Promise.all(as.map(function (a) { return a.finished.catch(function () {}); })).then(function () {
-        // give the blur time to lift before the cards go
-        setTimeout(function () { deal(onDealt); }, Math.max(120, 650 - (performance.now() - t0)));
+        setTimeout(function () { deal(rects); }, Math.max(120, 650 - (performance.now() - t0)));
       });
     }
-    function deal(onDealt) {
+    var cz = function (k) { return ((k - (cards.length - 1) / 2) * 0.85); };
+    function finalT(x, y, Z, sy) { return 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + Z + 'px) rotateX(8deg) rotateZ(0deg) scale(1,' + (sy || 1).toFixed(4) + ')'; }
+    function measure(ts) {
+      return ts.map(function (t) {
+        var pr = document.createElement('div');
+        pr.className = 'card'; pr.style.visibility = 'hidden'; pr.style.transition = 'none'; pr.style.transform = t;
+        deckEl.appendChild(pr); var r = pr.getBoundingClientRect(); pr.remove();
+        return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+      });
+    }
+    function deal(rects) {
       var n = cards.length, pos = window.__pos || cards.map(function (_, i) { return i; });
-      var z = function (k) { return (k - (n - 1) / 2) * 0.85; };
       var top = cards.map(function (_, i) { return i; }).sort(function (a, b) { return pos[b] - pos[a]; }).slice(0, 3);
       var portrait = window.innerHeight > window.innerWidth;
-      var X = portrait ? [-178, 0, 178] : [-235, 0, 235], Y = 160, Z = 70, FLY = 780, STAG = 210, N = 22;
-      var finals = [];
+      var Xs = portrait ? 178 : 235, Y = 160, Z = 70, FLY = 780, STAG = 210, N = 22;
+      var st = document.getElementById('stage');
+      var sr = st.getBoundingClientRect(), ox = sr.left + sr.width / 2, oy = sr.top + sr.height / 2;
+      var vw = window.innerWidth, vh = window.innerHeight, f, cx, cy, tcx, tcy;
+      var SY = 1;
+      var DX = [0, 0, 0];
+      var row = function (X) { return [-X, 0, X].map(function (x, j) { return finalT(x + DX[j], Y, Z, SY); }); };
+      var ok = rects && rects.length === 3 && rects.every(function (r) { return r && r.w > 10; });
+      if (ok) {
+        // spacing first, so the gaps match the page's; then size and place
+        var m1 = measure(row(Xs)), sp = (m1[2].cx - m1[0].cx) / 2, wp = (m1[0].w + m1[1].w + m1[2].w) / 3;
+        var tw = (rects[0].w + rects[1].w + rects[2].w) / 3;
+        var tc = rects.map(function (r) { return { x: r.x + r.w / 2, y: r.y + r.h / 2 }; });
+        var tsp = (tc[2].x - tc[0].x) / 2;
+        Xs = Xs * (tsp / (tw / wp)) / sp;
+        var m2 = measure(row(Xs));
+        // match the page card's shape too
+        SY = ((rects[0].h / rects[0].w) / (m2[0].h / m2[0].w));
+        m2 = measure(row(Xs));
+        f = tw / ((m2[0].w + m2[1].w + m2[2].w) / 3);
+        cx = m2[1].cx; cy = (m2[0].cy + m2[1].cy + m2[2].cy) / 3;
+        tcx = tc[1].x; tcy = (tc[0].y + tc[1].y + tc[2].y) / 3;
+      } else {
+        var m = measure(row(Xs)), L = m[0].l, R = m[2].r, T = Math.min(m[0].t, m[1].t, m[2].t), B = Math.max(m[0].b, m[1].b, m[2].b);
+        f = Math.min(vw * (vw < 600 ? 0.92 : 0.7) / (R - L), vh * 0.6 / (B - T), 1.2);
+        cx = (L + R) / 2; cy = (T + B) / 2; tcx = vw / 2; tcy = vh / 2;
+      }
+      var tx = tcx - ox - f * (cx - ox), ty = tcy - oy - f * (cy - oy);
+      var st0 = st.style.transform, base = baseScale;
+      if (ok) {
+        // aim once: try the camera where it is going, measure, correct, put it back
+        st.style.transition = 'none';
+        for (var it = 0; it < 2; it++) {
+          st.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + (base * f) + ')';
+          var m3 = measure(row(Xs)), wn = (m3[0].w + m3[1].w + m3[2].w) / 3;
+          var ccx = m3[1].cx, ccy = (m3[0].cy + m3[1].cy + m3[2].cy) / 3;
+          // scale about the target point, then slide the rest of the way
+          var g = tw / wn;
+          tx = (tcx - ox) - g * (ccx - (ox + tx));
+          ty = (tcy - oy) - g * (ccy - (oy + ty));
+          f *= g;
+        }
+        // the page may not space its cards evenly: nudge each onto its own
+        st.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + (base * f) + ')';
+        var m4 = measure(row(Xs)), ppu = (m4[2].cx - m4[0].cx) / (2 * Xs);
+        DX = m4.map(function (m, j) { return (tc[j].x - m.cx) / ppu; });
+        st.style.transform = st0; void st.offsetWidth;
+      }
+      var X = [-Xs + DX[0], DX[1], Xs + DX[2]];
       var easeIO = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
       var GH = [[40, 0.4], [85, 0.26], [135, 0.14], [190, 0.06]];
       top.forEach(function (ci, j) {
-        var el = cards[ci], zp = z(pos[ci]), K = [];
+        var el = cards[ci], zp = cz(pos[ci]), K = [];
         for (var s = 0; s <= N; s++) {
           var e = easeIO(s / N), arc = Math.sin(Math.PI * e);
           var x = X[j] * e, y = Y * e - 46 * arc, zz = zp + (Z - zp) * e + 40 * arc;
-          K.push({ transform: 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + zz.toFixed(1) + 'px) rotateX(' + (8 * e).toFixed(2) + 'deg) rotateZ(' + ((1 - j) * 9 * arc).toFixed(1) + 'deg)' });
+          K.push({ transform: 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + zz.toFixed(1) + 'px) rotateX(' + (8 * e).toFixed(2) + 'deg) rotateZ(' + ((1 - j) * 9 * arc).toFixed(1) + 'deg) scale(1,' + (1 + (SY - 1) * e).toFixed(4) + ')' });
         }
         var fin = K[K.length - 1].transform, delay = j * STAG;
-        finals.push(fin);
         el.style.transition = 'none';
         var an = el.animate(K, { duration: FLY, delay: delay, fill: 'forwards' });
         an.onfinish = function () { el.style.transform = fin; an.cancel(); };
@@ -1986,35 +2040,20 @@
           a1.onfinish = function () { gh.remove(); };
         });
       });
-      frame(finals, FLY + 2 * STAG);
+      // the camera pulls back with the deal so the cards land where they should
+      st.style.transition = 'transform ' + (FLY + 2 * STAG) + 'ms cubic-bezier(0.45, 0, 0.25, 1)';
+      st.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + (base * f).toFixed(4) + ')';
       // the rest of the deck and the box fall away behind them
       var rest = [].slice.call(document.querySelectorAll('#box .bface, #flap, .deck-edge, .minor-proxy'))
         .concat(cards.filter(function (_, i) { return top.indexOf(i) < 0; }));
       rest.forEach(function (el) {
         el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: 620, delay: 160, easing: 'ease-in', fill: 'forwards' });
       });
-      setTimeout(function () { onDealt && onDealt(); }, 2 * STAG + FLY + 60);
+      setTimeout(function () {
+        try { parent.postMessage({ type: 'LUNAROT_TAROT_DEALT' }, '*'); } catch (e) {}
+      }, 2 * STAG + FLY + 80);
     }
-    // the camera pulls back with the deal so the three cards end up in the
-    // middle of the screen, as large as the width allows (a phone included)
-    function frame(finals, dur) {
-      var st = document.getElementById('stage');
-      var probes = finals.map(function (t) {
-        var pr = document.createElement('div');
-        pr.className = 'card'; pr.style.visibility = 'hidden'; pr.style.transition = 'none'; pr.style.transform = t;
-        deckEl.appendChild(pr); return pr;
-      });
-      var L = 1e9, T = 1e9, R = -1e9, B = -1e9;
-      probes.forEach(function (pr) { var r = pr.getBoundingClientRect(); L = Math.min(L, r.left); T = Math.min(T, r.top); R = Math.max(R, r.right); B = Math.max(B, r.bottom); pr.remove(); });
-      var sr = st.getBoundingClientRect(), ox = sr.left + sr.width / 2, oy = sr.top + sr.height / 2;
-      var vw = window.innerWidth, vh = window.innerHeight;
-      var f = Math.min(vw * (vw < 600 ? 0.92 : 0.7) / (R - L), vh * 0.6 / (B - T), 1.2);
-      var cx = (L + R) / 2, cy = (T + B) / 2;
-      var tx = vw / 2 - ox - f * (cx - ox), ty = vh / 2 - oy - f * (cy - oy);
-      st.style.transition = 'transform ' + dur + 'ms cubic-bezier(0.45, 0, 0.25, 1)';
-      st.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + (baseScale * f).toFixed(4) + ')';
-    }
-    window.addEventListener('message', function (e) { if (e.data && e.data.type === 'LUNAROT_TAROT_DEAL') afterLogin(); });
+    window.addEventListener('message', function (e) { if (e.data && e.data.type === 'LUNAROT_TAROT_DEAL') afterLogin(e.data.rects); });
   })();
   deckEl.addEventListener('click', function (e) {
     if (state === 'unbanded') {
