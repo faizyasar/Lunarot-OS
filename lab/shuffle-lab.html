@@ -54,6 +54,24 @@
   src: url("c5eaf9c0-d7e4-418c-aa94-01459c7f82e7") format('woff2');
   unicode-range: U+20-7e, U+a7, U+a9-ab, U+ae, U+b0-b3, U+b5-b7, U+b9-be, U+c0-cf, U+d1-dd, U+df-ef, U+f1-fd, U+ff, U+152-153, U+160-161, U+178, U+17d-17e, U+2013-2014, U+2018-2019, U+201c-201d, U+2020-2021, U+2026, U+2039-203a, U+2122, U+2190-2195, U+21ba-21bb, U+21c4, U+21c6, U+2295, U+2298-2299, U+2300, U+2302, U+2310, U+237c, U+2500, U+2502, U+250c, U+2510, U+2514, U+2518, U+251c, U+2524, U+252c, U+2534, U+253c, U+2550-2551, U+256c, U+2580, U+2584, U+2588, U+258c, U+2590-2593, U+25aa-25ab, U+25ad, U+25b2-25b3, U+25b6-25b7, U+25ba, U+25bc-25bd, U+25c0-25c1, U+25c4, U+25c6-25c9, U+25cb, U+25cf, U+2605-2606, U+2609, U+263d-2653, U+2660, U+2663, U+2665-2666, U+266a-266b, U+2694, U+2699, U+26a0, U+26e7, U+2715-2716, U+271a, U+271d, U+2725-2727, U+2736, U+273d, U+2756;
 }
+
+  /* the intro is quick, so the film flies: top half up, bottom half down */
+  html.intro .scene.wrap-off .shard { animation: filmFly 0.8s var(--lag, 0s) both; }
+  html.intro .scene.wrap-off .shard .wface { animation: shardFade 0.3s ease-in calc(0.45s + var(--lag, 0s)) both; }
+  @keyframes filmFly {
+    0%   { translate: 0 0; rotate: x 0deg; animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.45); }
+    8%   { translate: 0 calc(var(--dir) * -3px); rotate: x 0deg; animation-timing-function: cubic-bezier(0.25, 0.5, 0.4, 1); }
+    100% { translate: 0 calc(var(--dir) * 230px * var(--amp)); rotate: x calc(var(--dir) * -32deg); }
+  }
+  /* and the band snaps off and is gone */
+  html.intro .scene.band-off .btear { animation: bandFly 0.34s var(--lag, 0s) both; }
+  html.intro .scene.band-off .btear .bandface,
+  html.intro .scene.band-off .btear .tear-rim { animation: shardFade 0.16s ease-in calc(0.12s + var(--lag, 0s)) both; }
+  @keyframes bandFly {
+    0%   { translate: 0 0; animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.45); }
+    12%  { translate: calc(var(--dir) * -2px) 0; animation-timing-function: cubic-bezier(0.15, 0.8, 0.35, 1); }
+    100% { translate: calc(var(--dir) * 90px * var(--amp)) 14px; }
+  }
 </style>
 <style>
 :root {
@@ -1505,6 +1523,7 @@
      cracks, the flap opens, the deck lifts, the band tears, the deck is cut
      twice and squared, then the OS is told and takes it from there. */
   if (location.hash.indexOf('#intro') === 0) (function () {
+    document.documentElement.classList.add('intro');
     var auto = 0;
     document.addEventListener('click', function (e) {
       if (!e.isTrusted || (e.target.closest && e.target.closest('#lab'))) return;
@@ -1520,19 +1539,12 @@
       at(240, function () { flap.click(); });
       at(560, function () { flap.click(); });
       at(1180, function () { band.click(); });
-      // the torn band falls away before the cuts, so nothing hangs over them
-      at(1440, function () {
-        document.querySelectorAll('.btear').forEach(function (p) {
-          p.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 46px' }],
-            { duration: 300, easing: 'cubic-bezier(0.5, 0, 0.75, 0.4)', fill: 'forwards' });
-        });
-      });
-      at(1520, function () { shuffle(2, function () {
+      at(1360, function () { shuffle(2, function () {
         at(120, function () { document.body.classList.add('lab-done'); });
       }); });
     }
     // ---- shuffle lab: each style is one forward motion that ends squared ----
-    var STYLE = (location.hash.split('-')[1] || 'overhand');
+    var STYLE = (location.hash.split('-')[1] || 'disney');
     function shuffle(times, done) {
       var n = cards.length;
       var z = function (k) { return 'translateZ(' + ((k - (n - 1) / 2) * 0.85).toFixed(2) + 'px)'; };
@@ -1555,6 +1567,62 @@
         setTimeout(done, after + 260);
       }
       var S = {
+        // cartoon riffle: the deck crouches, the halves leap apart and stretch,
+        // hang, the cards hop home one by one, the deck bows, overshoots flat
+        // and wobbles still
+        disney: function () {
+          var h = Math.ceil(n / 2), byPos = []; pos.forEach(function (p, i) { byPos[p] = i; });
+          var A = byPos.slice(0, h), B = byPos.slice(h), out = [], a = 0, b = 0, fa = Math.random() < 0.5;
+          while (a < A.length || b < B.length) {
+            var take = Math.random() < 0.25 ? 2 : 1;
+            for (var t = 0; t < take; t++) {
+              if ((fa && a < A.length) || b >= B.length) { if (a < A.length) out.push(A[a++]); }
+              else out.push(B[b++]);
+            }
+            fa = !fa;
+          }
+          var next = []; out.forEach(function (ci, k) { next[ci] = k; });
+          var T = 1260, o = function (ms) { return ms / T; };
+          var tf = function (x, y, k, rz, sx, sy, rx) {
+            return 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) ' + z(k) +
+              (rx ? ' rotateX(' + rx.toFixed(1) + 'deg)' : '') + ' rotateZ(' + (rz || 0).toFixed(1) + 'deg) scale(' + (sx || 1) + ',' + (sy || 1) + ')';
+          };
+          cards.forEach(function (el, i) {
+            var inA = pos[i] < h, d = inA ? -1 : 1, sx = 84 * d, r = 9 * d, p = pos[i], k = next[i];
+            var L = 520 + k / (n - 1) * 400;
+            el._t = z(k);
+            play(el, [
+              { transform: tf(0, 0, p), offset: 0 },
+              { transform: tf(0, 0, p), offset: o(140), easing: 'cubic-bezier(0.2, 0.9, 0.3, 1)' },
+              { transform: tf(sx * 1.06, -34, p, r * 1.5, 0.96, 1.07), offset: o(260), easing: 'cubic-bezier(0.4, 0, 0.4, 1)' },
+              { transform: tf(sx, -8, p, r), offset: o(380), easing: 'linear' },
+              { transform: tf(sx * 0.95, -5, p, r * 0.9), offset: o(L - 110), easing: 'cubic-bezier(0.5, 0, 0.6, 0.6)' },
+              { transform: tf(sx * 0.38, -20, k, r * 0.25, 1, 1.04), offset: o(L - 50), easing: 'cubic-bezier(0.3, 0.4, 0.6, 1)' },
+              { transform: tf(0, 3, k, 0, 1.03, 0.95), offset: o(L), easing: 'cubic-bezier(0.3, 0, 0.4, 1)' },
+              { transform: tf(0, 0, k), offset: o(L + 60) },
+              { transform: tf(0, 0, k), offset: o(990), easing: 'cubic-bezier(0.3, 0, 0.3, 1)' },
+              { transform: tf(0, -18 - k * 0.35, k, 0, 1, 1, 14 + k * 0.3), offset: o(1080), easing: 'cubic-bezier(0.6, 0, 0.8, 0.5)' },
+              { transform: tf(0, 4, k, 0, 1, 1, -3), offset: o(1170), easing: 'cubic-bezier(0.2, 0.6, 0.4, 1)' },
+              { transform: tf(0, 0, k), offset: 1 }
+            ], T);
+          });
+          pos = next;
+          // the whole deck squashes and stretches around the card work
+          var T2 = 1480, q = function (ms) { return ms / T2; };
+          deckEl.animate([
+            { scale: '1 1', translate: '0 0', rotate: '0deg', offset: 0, easing: 'cubic-bezier(0.3, 0, 0.6, 1)' },
+            { scale: '1.07 0.9', translate: '0 10px', rotate: '0deg', offset: q(140), easing: 'cubic-bezier(0.2, 0.8, 0.3, 1.2)' },
+            { scale: '0.95 1.07', translate: '0 -7px', rotate: '0deg', offset: q(240), easing: 'cubic-bezier(0.4, 0, 0.4, 1)' },
+            { scale: '1 1', translate: '0 0', rotate: '0deg', offset: q(350) },
+            { scale: '1 1', translate: '0 0', rotate: '0deg', offset: q(1130), easing: 'cubic-bezier(0.5, 0, 0.8, 0.5)' },
+            { scale: '1.06 0.93', translate: '0 5px', rotate: '0deg', offset: q(1180), easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)' },
+            { scale: '0.98 1.03', translate: '0 -2px', rotate: '2deg', offset: q(1260), easing: 'ease-in-out' },
+            { scale: '1 1', translate: '0 0', rotate: '-1.2deg', offset: q(1340), easing: 'ease-in-out' },
+            { scale: '1 1', translate: '0 0', rotate: '0.5deg', offset: q(1410), easing: 'ease-in-out' },
+            { scale: '1 1', translate: '0 0', rotate: '0deg', offset: 1 }
+          ], { duration: T2 });
+          setTimeout(done, T2 + 20);
+        },
         // the back of the deck is lifted over the top and let go in small
         // packets, one after another, the way a hand chops it
         overhand: function () {
@@ -1655,7 +1723,7 @@
           square(GAP + D + 20);
         }
       };
-      (S[STYLE] || S.overhand)();
+      (S[STYLE] || S.disney)();
     }
   })();
   deckEl.addEventListener('click', function (e) {
@@ -2000,8 +2068,8 @@ html{background:#efede8}
 </style>
 <div id="lab-note">tap the deck</div>
 <div id="lab"></div>
-<script>(function(){var S=['overhand','riffle','wash','cut'],cur=(location.hash.split('-')[1]||'overhand'),L=document.getElementById('lab');
-if(location.hash.indexOf('#intro')!==0){location.replace('#intro-overhand');location.reload();return}
+<script>(function(){var S=['disney','overhand','riffle','wash','cut'],cur=(location.hash.split('-')[1]||'disney'),L=document.getElementById('lab');
+if(location.hash.indexOf('#intro')!==0){location.replace('#intro-disney');location.reload();return}
 S.forEach(function(s){var a=document.createElement('a');a.textContent=s+(s==='cut'?' (now)':'');if(s===cur)a.className='on';
 a.addEventListener('click',function(e){e.stopPropagation();location.hash='#intro-'+s;location.reload()},true);L.appendChild(a)});
 L.addEventListener('click',function(e){e.stopPropagation()},true);
