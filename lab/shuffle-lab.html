@@ -1563,7 +1563,7 @@
       at(560, function () { flap.click(); });
       at(1420, function () { band.click(); });
       at(1700, function () { shuffle(2, function () {
-        at(120, function () { document.body.classList.add('lab-done'); });
+        at(120, function () { document.body.classList.add('lab-done'); idle(); });
       }); });
     }
     // ---- shuffle lab: each style is one forward motion that ends squared ----
@@ -1571,7 +1571,8 @@
     function shuffle(times, done) {
       var n = cards.length;
       var z = function (k) { return 'translateZ(' + ((k - (n - 1) / 2) * 0.85).toFixed(2) + 'px)'; };
-      var pos = cards.map(function (_, i) { return i; });
+      // where each card sits in the deck carries over from one shuffle to the next
+      var pos = window.__pos || cards.map(function (_, i) { return i; });
       var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (still || !document.body.animate) { done(); return; }
       cards.forEach(function (el) { el.style.transition = 'none'; el._t = el.style.transform; });
@@ -1799,7 +1800,26 @@
         }
       };
       (S[STYLE] || S.graceful)();
+      window.__pos = pos;
     }
+    // behind the login the deck keeps going: the same riffle at a fraction of
+    // the speed, a breath between each, until the page is told to stop
+    var idleOn = 0;
+    function idle() {
+      if (idleOn) return; idleOn = 1;
+      (function again() {
+        if (!idleOn) return;
+        var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (still) return;
+        shuffle(1, function () {});
+        var as = [];
+        cards.forEach(function (el) { as = as.concat(el.getAnimations()); });
+        as = as.concat(deckEl.getAnimations());
+        as.forEach(function (a) { a.updatePlaybackRate ? a.updatePlaybackRate(0.38) : (a.playbackRate = 0.38); });
+        Promise.all(as.map(function (a) { return a.finished.catch(function () {}); })).then(function () { setTimeout(again, 450); });
+      })();
+    }
+    window.addEventListener('message', function (e) { if (e.data && e.data.type === 'LUNAROT_TAROT_IDLE_STOP') idleOn = 0; });
   })();
   deckEl.addEventListener('click', function (e) {
     if (state === 'unbanded') {
@@ -2139,15 +2159,21 @@
 #lab a.on{background:#efede8;color:#000}
 #lab-note{position:fixed;left:0;right:0;top:20px;text-align:center;z-index:99999;font:11px 'JetBrains Mono',monospace;letter-spacing:.14em;color:#000;opacity:.55}
 body.lab-done #lab-note{opacity:1}
+.viewport{transition:filter .9s ease,opacity .9s ease}
+body.lab-done .viewport{filter:blur(14px);opacity:.5}
+#mock-gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:28px;z-index:9999;opacity:0;pointer-events:none;transition:opacity .6s ease .35s;font:10px 'JetBrains Mono',monospace;letter-spacing:.3em;color:#000;text-transform:uppercase}
+#mock-gate div{width:64px;text-align:center}#mock-gate i{display:block;width:64px;height:64px;border:1px solid #000;margin-bottom:10px;background:#080808}
+body.lab-done #mock-gate{opacity:1}
 html{background:#efede8}
 </style>
 <div id="lab-note">tap the deck</div>
+<div id="mock-gate"><div><i></i>guest</div><div><i></i>admin</div></div>
 <div id="lab"></div>
 <script>(function(){var S=['graceful','disney','overhand','riffle','wash','cut'],cur=(location.hash.split('-')[1]||'graceful'),L=document.getElementById('lab');
 if(location.hash.indexOf('#intro')!==0){location.replace('#intro-graceful');location.reload();return}
 S.forEach(function(s){var a=document.createElement('a');a.textContent=s+(s==='cut'?' (now)':'');if(s===cur)a.className='on';
 a.addEventListener('click',function(e){e.stopPropagation();location.hash='#intro-'+s;location.reload()},true);L.appendChild(a)});
 L.addEventListener('click',function(e){e.stopPropagation()},true);
-new MutationObserver(function(){if(document.body.classList.contains('lab-done'))document.getElementById('lab-note').textContent='done · pick one below to run it again'}).observe(document.body,{attributes:true});
+new MutationObserver(function(){if(document.body.classList.contains('lab-done'))document.getElementById('lab-note').textContent='login stand-in · the deck keeps shuffling behind it'}).observe(document.body,{attributes:true});
 })();</script>
 </body></html>
