@@ -71,19 +71,20 @@ face=(e,w,h,t)=>{e.style.display=w>.4&&h>.4?'':'none';e.style.width=w+'px';e.sty
 /* pages come from one atlas, 5x4 cells of 217x314. Neighbouring cells read as facing pages:
    cell 1 is the pastedown inside the cover, then page n sits in cell n+1, except 11 and the 12|13 spread */
 CM=[1,2,3,4,5,6,7,8,9,10,11,14,12,13,15,16,17,18,19,20],
-/* the landing spread, 18 | 19, is set text of its own, built in so it is there the moment the book opens */
-pg=(e,n,ox,gr)=>{let k=CM[n]-1;if(n>17){e.style.background=`${gr?gr+',':''}var(--pl) ${-((n-18)*217+ox)}px 0/434px 314px no-repeat,#e5e0da`;return}e.style.background=`${gr?gr+',':''}var(--pg,none) ${-((k%5)*217+ox)}px ${-((k/5|0)*314)}px/1085px 1256px no-repeat,${n<3?'#e9e4d8':'#e8dfca'}`},
+/* the last LP spreads are set text of their own, built in so they are there the moment the book opens; the riffle lands on the first */
+LP=1,L0=20-2*LP,
+pg=(e,n,ox,gr)=>{let k=CM[n]-1;if(n>=L0){e.style.background=`${gr?gr+',':''}var(--pl) ${-((n-L0)*217+ox)}px 0/${434*LP}px 314px no-repeat,#e5e0da`;return}e.style.background=`${gr?gr+',':''}var(--pg,none) ${-((k%5)*217+ox)}px ${-((k/5|0)*314)}px/1085px 1256px no-repeat,${n<3?'#e9e4d8':'#e8dfca'}`},
 _p=F.forEach((e,i)=>{let[a,v,o]=e.children,[c,w]=o.children,g='linear-gradient(90deg,#0004,#0000 24%)';pg(a,2*i+1,0,g);pg(c,2*i+1,107.5);pg(v,2*i+2,108.5,'linear-gradient(270deg,#0004,#0000 24%)');pg(w,2*i+2,0)}),
 _g=pg($('g'),19,0,'linear-gradient(90deg,#0004,#0000 12%)'),
 /* the book's own size: width and thickness scale together so page turns stay true, height on its own */
 BK=0.94,BY=1.06,X=-14,Y=-32,Z=1,_=F[0].classList.add('ep'),vx=0,vy=0,r=0,l=0,p0=0,z0=1,P=new Map,
-cv=0,sq=1,o=0,open=0,busy=0,mg=0,pr=0,pq=0,
+cv=0,sq=1,o=0,open=0,busy=0,mg=0,mt=N-1,pr=0,pq=0,
 fit=()=>{let c=M.min(innerWidth/320,innerHeight/440,1.6),w=M.min(innerWidth/520,innerHeight/440,1.6);return c+(w-c)*o},
 /* open, each half rests a little up off the spine: t is 0 for the right half, 1 for the left */
 V=0,hg=t=>`translateZ(-25px)rotateY(${V*(2*t-1)}deg)translateZ(25px)`,
 d=()=>{V=10*M.max(0,M.min(1,o));b.style.transform=`scale(${Z*fit()})rotateX(${X}deg)rotateY(${Y}deg)translateX(${o*110}px)scale(${1+(1-sq)/2},${sq})scale3d(${BK},${BY},${BK})`;let shut=!busy&&!open&&cv==0,CT=hg(-cv/180)+`translateZ(${25-50*(-cv/180)}px)rotateY(${cv}deg)`;C.style.transform=CT;
  /* how much of the half block has gone over, in leaves */
- let n=mg?N:A.reduce((s,a)=>s-a/180,0),rt=24-B*n,lt=-26+B*n,R=rt+25,Lt=(lt+25)*Math.max(0,Math.min(1,(-cv-170)/10)),w=220,h=320,[e1,t1,o1,e2,t2,o2]=K,r0=hg(0),l1=hg(1),q=3;b.firstChild.style.transform=r0+'translate3d(220px,0,-27.5px)rotateY(180deg)';$('g').style.transform=r0+'translateZ(-1.2px)';
+ let n=mg?mt+1:A.reduce((s,a)=>s-a/180,0),rt=24-B*n,lt=-26+B*n,R=rt+25,Lt=(lt+25)*Math.max(0,Math.min(1,(-cv-170)/10)),w=220,h=320,[e1,t1,o1,e2,t2,o2]=K,r0=hg(0),l1=hg(1),q=3;b.firstChild.style.transform=r0+'translate3d(220px,0,-27.5px)rotateY(180deg)';$('g').style.transform=r0+'translateZ(-1.2px)';
  face(e1,R,h-2*q,r0+`translate3d(${w-q}px,${q}px,${rt}px)rotateY(90deg)`);face(t1,w-q,R,r0+`translate3d(0,${q}px,-25px)rotateX(90deg)`);face(o1,w-q,R,r0+`translate3d(0,${h-q}px,${rt}px)rotateX(-90deg)`);
  /* shutting, the left half goes over as one block riding the cover: its faces live in the cover's own frame */
  if(mg){let S=24;face(e2,S,h-2*q,CT+`translate3d(${w-q}px,${q}px,0)rotateY(90deg)`);face(t2,w-q,S,CT+`translate3d(0,${q}px,${-S}px)rotateX(90deg)`);face(o2,w-q,S,CT+`translate3d(0,${h-q}px,0)rotateX(-90deg)`);
@@ -95,7 +96,7 @@ d=()=>{V=10*M.max(0,M.min(1,o));b.style.transform=`scale(${Z*fit()})rotateX(${X}
  /* spine arc: from the back board's joint to the cover's, bulging outward */
  let tc=-cv/180,ph=V*(2*tc-1)*M.PI/180,zc=50-50*tc+2.5,Ax=0,Az=-27.5,Bx=zc*M.sin(ph),Bz=zc*M.cos(ph)-25,dx=Bx-Ax,dz=Bz-Az,L=M.hypot(dx,dz)||1e-3,nx=-dz/L,nz=dx/L,bu=.14*L,pt=s=>[Ax+dx*s+nx*bu*4*s*(1-s),Az+dz*s+nz*bu*4*s*(1-s)],acc=0;
  SP.forEach((e,i)=>{let[x0,z0]=pt(i/5),[x1,z1]=pt((i+1)/5),sl=M.hypot(x1-x0,z1-z0),th=M.atan2(-(z1-z0),x1-x0);face(e,sl+.6,h,`translate3d(${x0}px,0,${z0}px)rotateY(${th}rad)`);e.style.backgroundPosition=`${-acc*50/(L*1.05)}px -50px`;acc+=sl});
- F.forEach((e,i)=>{A[i]=M.max(A[i],cv);if(mg){e.style.display=i<N-1?'none':'';if(i==N-1){e.style.transform=CT+`translateZ(${-1-i*B}px)`;e.lastChild.style.transform='';e.style.setProperty('--k',0)}return}e.style.display=shut?'none':'';let a=A[i],t=-a/180,zr=24-i*B,zl=-25+(i+1)*B-1;e.style.transform=hg(t)+`translateZ(${zr+(zl-zr)*t}px)rotateY(${a}deg)`;e.lastChild.style.transform=`rotateY(${dir*20*M.sin(t*M.PI)}deg)`;e.style.setProperty('--k',(.22*M.sin(t*M.PI)).toFixed(3))})},
+ F.forEach((e,i)=>{A[i]=M.max(A[i],cv);if(mg&&i<=mt){e.style.display=i<mt?'none':'';if(i==mt){e.style.transform=CT+`translateZ(${-1-i*B}px)`;e.lastChild.style.transform='';e.style.setProperty('--k',0)}return}e.style.display=shut?'none':'';let a=A[i],t=-a/180,zr=24-i*B,zl=-25+(i+1)*B-1;e.style.transform=hg(t)+`translateZ(${zr+(zl-zr)*t}px)rotateY(${a}deg)`;e.lastChild.style.transform=`rotateY(${dir*20*M.sin(t*M.PI)}deg)`;e.style.setProperty('--k',(.22*M.sin(t*M.PI)).toFixed(3))})},
 c=v=>M.max(.5,M.min(3,v)),k=v=>M.max(-80,M.min(80,v)),
 g=t=>{let s=M.min(48,t-(l||t)),f=.94**(s/16.7);l=t;vx*=f;vy*=f;Y+=vy*s;X=k(X+vx*s);d();r=M.abs(vx)+M.abs(vy)>.002?requestAnimationFrame(g):0},
 /* keys are [frame, value, ease] at 24 fps; each ease shapes the way into its key */
@@ -108,7 +109,7 @@ play=(T,to,done)=>{let t0=performance.now(),x0=X,y0=(Y%360+540)%360-180,end=M.ma
   if(f<end)r=requestAnimationFrame(step);else{busy=0;done&&done()}};r=requestAnimationFrame(step)},
 /* opening riffles: the gaps start wide, close up through the middle and
    open again into the last leaf, each nudged at random so no two runs match */
-riffle=()=>{let s=8,iv=[1.3,1,.8,.7,.7,.8,1,1.3];return F.map((_,i)=>{let d=4.6+M.random()*.8,K=[[0,0],[s,0],[s+d,-180,'io']];if(i==N-1)K.push([s+d+1.2,-178.5,'o'],[s+d+2.4,-180,'i']);s+=(iv[i]||1)*(.85+M.random()*.3);return K})},
+riffle=()=>{let s=8,iv=[1.3,1,.8,.7,.7,.8,1,1.3];return F.map((_,i)=>{if(i>N-LP)return[[0,0]];let d=4.6+M.random()*.8,K=[[0,0],[s,0],[s+d,-180,'io']];if(i==N-LP)K.push([s+d+1.2,-178.5,'o'],[s+d+2.4,-180,'i']);s+=(iv[i]||1)*(.85+M.random()*.3);return K})},
 /* the gust: shutting squeezes the air out of the fore-edge, and a few motes ride it out fast and flat, then lose the wind and settle */
 dust=n=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;let r=b.getBoundingClientRect(),U=$('u'),R=M.random,tr=(a,b)=>`translate3d(${a}px,${b}px,0)`;
  for(let i=0;i<n;i++){let m=document.createElement('i'),z=.8+R()*2.4,top=R()<.35,room=M.max(40,innerWidth-r.right),sx=top?r.left+r.width*(.3+R()*.6):r.right-r.width*.06,sy=top?r.top+6:r.top+r.height*(.12+R()*.76),dx=top?(R()-.3)*80:(.25+R()*.75)*M.min(240,room),dy=top?-(50+R()*110):(R()-.5)*50,t1=420+R()*380,t2=2200+R()*1600;
@@ -126,18 +127,23 @@ toggle=()=>{if(!pr){pq=1;return}if(busy)return;open=!open;dir=open?1:0;
  else{
   /* closing in two curved beats: a lift that slows to a hover, then a fall like a dropped weight, one soft rebound; the view rides the same curve */
   let T=13,C0=[[0,-180],[5,-163,'h'],[T,0,'g'],[16,-3.5,'h'],[20,0,'io']];
-  mg=1;play({p:F.map(()=>[[0,-180]]),
+  mt=A.reduce((m,a,i)=>a<-90?i:m,0);mg=1;play({p:F.map((_,i)=>[[0,i<=mt?-180:0]]),
   q:[[0,1],[T,1],[14.5,.99,'h'],[18,1,'io']],
   c:C0,
   o:[[0,1],[5,163/180,'h'],[T,0,'g'],[16,.02,'h'],[20,0,'io']]},[-14,-32],()=>{mg=0;A.fill(0);d()});setTimeout(()=>dust(14),T*fr)}},
+/* open on set text, a tap on the right page turns on, on the left turns back; past either end it shuts */
+turn=fw=>{if(busy)return;if(!open||LP<2)return toggle();let t=A.reduce((m,a,i)=>a<-90?i:m,0),j=fw?t+1:t;if(j>=N||j<=N-LP)return toggle();
+ let a=fw?-180:0,K=[[0,A[j]],[3,A[j]+(a-A[j])*.16,'h'],[11,a,'io'],[12.2,a+(fw?1.5:-1.5),'o'],[13.4,a,'i']];dir=fw?1:0;
+ play({p:F.map((_,i)=>i==j?K:[[0,A[i]]]),c:[[0,-180]],q:[[0,1]],o:[[0,1]]},[X,(Y%360+540)%360-180])},
+tap=x=>{if(!open||busy||LP<2)return toggle();turn(x>$('g').getBoundingClientRect().left)},
 on=(n,f,x)=>document.body.addEventListener(n,f,x),D=()=>{let[a,b]=[...P.values()];return M.hypot(a.x-b.x,a.y-b.y)};
 on('pointerdown',e=>{if(e.target.closest('label'))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp,x0:e.clientX,y0:e.clientY,t0:e.timeStamp});if(!busy)cancelAnimationFrame(r);vx=vy=0;if(P.size>1){p0=D();z0=Z}});
 on('pointermove',e=>{let p=P.get(e.pointerId);if(!p)return;let x=e.clientX-p.x,y=e.clientY-p.y,s=M.max(1,e.timeStamp-p.t);p.x=e.clientX;p.y=e.clientY;p.t=e.timeStamp;if(P.size>1)Z=c(z0*D()/p0);else if(!busy){Y+=x*.45;X=k(X-y*.45);vy=(vy+x*.45/s)/2;vx=(vx-y*.45/s)/2}d()});
 let u=e=>{let p=P.get(e.pointerId);if(!p)return;let n=P.size;P.delete(e.pointerId);
- if(n==1&&e.type=='pointerup'&&M.hypot(e.clientX-p.x0,e.clientY-p.y0)<8&&e.timeStamp-p.t0<350){toggle();return}
+ if(n==1&&e.type=='pointerup'&&M.hypot(e.clientX-p.x0,e.clientY-p.y0)<8&&e.timeStamp-p.t0<350){tap(e.clientX);return}
  if(P.size)vx=vy=0;else if(!busy&&M.abs(vx)+M.abs(vy)>.02){l=0;r=requestAnimationFrame(g)}};
 on('pointerup',u);on('pointercancel',u);
-on('keydown',e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();toggle()}});
+on('keydown',e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();toggle()}else if(e.key=='ArrowRight'||e.key=='ArrowLeft'){e.preventDefault();turn(e.key=='ArrowRight')}});
 on('wheel',e=>{e.preventDefault();Z=c(Z*M.exp(-e.deltaY*.0015));d()},{passive:!1});
 ['gesturestart','gesturechange'].map(n=>document.addEventListener(n,e=>e.preventDefault()));
 /* the sharp skin follows once it has loaded */
