@@ -1567,6 +1567,39 @@
       ring.animate([{ width: '8px', height: '8px', opacity: 0.9 }, { width: (150 + i * 50) + 'px', height: (150 + i * 50) + 'px', opacity: 0 }],
         { duration: 620, easing: 'cubic-bezier(0.15, 0.6, 0.3, 1)' }).onfinish = function () { ring.remove(); };
     }
+    // the camera is on a rubber band: a few degrees of give, then it pulls
+    // harder the further it goes, and when let go it snaps back past home
+    // and settles. Zooming is held still for the same reason.
+    var FREE = 4, GIVE = 9;
+    var rubber = function (d) {
+      var a = Math.abs(d);
+      return a <= FREE ? d : (d < 0 ? -1 : 1) * (FREE + GIVE * (1 - Math.exp(-(a - FREE) / 22)));
+    };
+    // home is wherever the camera was last sent
+    var H = { x: rotX, y: rotY };
+    var home = function () { return H; };
+    animateRotTo = function (x, y) {
+      H = { x: x, y: y };
+      rotX = x; rotY = y;
+      scene.style.transition = 'transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1)';
+      applyRot();
+    };
+    applyRot = function () {
+      var h = home();
+      scene.style.transform = 'rotateX(' + (h.x + rubber(rotX - h.x)) + 'deg) rotateY(' + (h.y + rubber(rotY - h.y)) + 'deg)';
+    };
+    function snapBack() {
+      var h = home();
+      if (rotX === h.x && rotY === h.y) return;
+      rotX = h.x; rotY = h.y;
+      scene.style.transition = 'transform 0.55s cubic-bezier(0.3, 1.7, 0.45, 1)';
+      applyRot();
+    }
+    document.addEventListener('mouseup', snapBack);
+    document.addEventListener('touchend', function (e) { if (e.touches.length === 0) snapBack(); });
+    window.addEventListener('wheel', function (e) { e.stopPropagation(); }, { capture: true, passive: true });
+    window.addEventListener('touchstart', function (e) { if (e.touches.length > 1) e.stopPropagation(); }, { capture: true, passive: true });
+    window.addEventListener('touchmove', function (e) { if (e.touches.length > 1) { e.stopPropagation(); e.preventDefault(); } }, { capture: true, passive: false });
 
     var auto = 0;
     document.addEventListener('click', function (e) {
