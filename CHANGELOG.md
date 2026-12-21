@@ -4,6 +4,9 @@
 
 # ✦ 2026
 
+## 21/12 · build 0.26
+*   `[lunarot-os:cbe7135]` feat(metamorphosis): the welcome, the thanks and the workshop log rewritten in my own words
+
 ## 14/12 · build 0.25
 *   `[lunarot-os:7b76df4]` feat(tarot): new belly band paper; the wrap cracks and the band tears where you press, with weight and settle; flap and deck draw retimed; opening hints are marks
 
