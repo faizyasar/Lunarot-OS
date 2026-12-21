@@ -1926,7 +1926,9 @@
       var n = cards.length, pos = window.__pos || cards.map(function (_, i) { return i; });
       var z = function (k) { return (k - (n - 1) / 2) * 0.85; };
       var top = cards.map(function (_, i) { return i; }).sort(function (a, b) { return pos[b] - pos[a]; }).slice(0, 3);
-      var X = [-235, 0, 235], Y = 172, Z = 70, FLY = 780, STAG = 210, N = 22;
+      var portrait = window.innerHeight > window.innerWidth;
+      var X = portrait ? [-178, 0, 178] : [-235, 0, 235], Y = 160, Z = 70, FLY = 780, STAG = 210, N = 22;
+      var finals = [];
       var easeIO = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
       var GH = [[40, 0.4], [85, 0.26], [135, 0.14], [190, 0.06]];
       top.forEach(function (ci, j) {
@@ -1937,6 +1939,7 @@
           K.push({ transform: 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + zz.toFixed(1) + 'px) rotateX(' + (8 * e).toFixed(2) + 'deg) rotateZ(' + ((1 - j) * 9 * arc).toFixed(1) + 'deg)' });
         }
         var fin = K[K.length - 1].transform, delay = j * STAG;
+        finals.push(fin);
         el.style.transition = 'none';
         var an = el.animate(K, { duration: FLY, delay: delay, fill: 'forwards' });
         an.onfinish = function () { el.style.transform = fin; an.cancel(); };
@@ -1950,6 +1953,7 @@
           a1.onfinish = function () { gh.remove(); };
         });
       });
+      frame(finals, FLY + 2 * STAG);
       // the rest of the deck and the box fall away behind them
       var rest = [].slice.call(document.querySelectorAll('#box .bface, #flap, .deck-edge, .minor-proxy'))
         .concat(cards.filter(function (_, i) { return top.indexOf(i) < 0; }));
@@ -1957,6 +1961,25 @@
         el.animate([{ opacity: getComputedStyle(el).opacity }, { opacity: 0 }], { duration: 620, delay: 160, easing: 'ease-in', fill: 'forwards' });
       });
       setTimeout(function () { onDealt && onDealt(); }, 2 * STAG + FLY + 60);
+    }
+    // the camera pulls back with the deal so the three cards end up in the
+    // middle of the screen, as large as the width allows (a phone included)
+    function frame(finals, dur) {
+      var st = document.getElementById('stage');
+      var probes = finals.map(function (t) {
+        var pr = document.createElement('div');
+        pr.className = 'card'; pr.style.visibility = 'hidden'; pr.style.transition = 'none'; pr.style.transform = t;
+        deckEl.appendChild(pr); return pr;
+      });
+      var L = 1e9, T = 1e9, R = -1e9, B = -1e9;
+      probes.forEach(function (pr) { var r = pr.getBoundingClientRect(); L = Math.min(L, r.left); T = Math.min(T, r.top); R = Math.max(R, r.right); B = Math.max(B, r.bottom); pr.remove(); });
+      var sr = st.getBoundingClientRect(), ox = sr.left + sr.width / 2, oy = sr.top + sr.height / 2;
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var f = Math.min(vw * (vw < 600 ? 0.92 : 0.7) / (R - L), vh * 0.6 / (B - T), 1.2);
+      var cx = (L + R) / 2, cy = (T + B) / 2;
+      var tx = vw / 2 - ox - f * (cx - ox), ty = vh / 2 - oy - f * (cy - oy);
+      st.style.transition = 'transform ' + dur + 'ms cubic-bezier(0.45, 0, 0.25, 1)';
+      st.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + (baseScale * f).toFixed(4) + ')';
     }
     window.addEventListener('message', function (e) { if (e.data && e.data.type === 'LUNAROT_TAROT_DEAL') afterLogin(); });
   })();
