@@ -4,7 +4,8 @@
 
 # ✦ 2026
 
-## 22/12 · build 0.31
+## 22/12 · build 0.32
+*   `[lunarot-os:eb3bec4]` fix(dossier): lifted text blurs the book, not the whole screen
 *   `[lunarot-os:f331439]` fix(dossier): just the books now, no plank and no black behind an open book
 *   `[lunarot-os:e0f9551]` fix(dossier): on phones the shelf showed black behind the books; now the room shows through
 *   `[lunarot-os:0cab95d]` feat(dossier): the shelf is see-through, the room shows behind the books
