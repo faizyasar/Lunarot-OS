@@ -4,7 +4,8 @@
 
 # ✦ 2026
 
-## 22/12 · build 0.28
+## 22/12 · build 0.29
+*   `[lunarot-os:0cab95d]` feat(dossier): the shelf is see-through, the room shows behind the books
 *   `[lunarot-os:e77682a]` feat(dossier): the dossier is now a shelf of books, the welcome first, each linking to the others
 *   `[lunarot-os:c4c1967]` fix(tarot.draw): in light mode holding a card no longer makes it flicker or go see-through
 
