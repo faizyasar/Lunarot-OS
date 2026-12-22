@@ -4,6 +4,9 @@
 
 # ✦ 2026
 
+## 22/12 · build 0.27
+*   `[lunarot-os:c4c1967]` fix(tarot.draw): in light mode holding a card no longer makes it flicker or go see-through
+
 ## 21/12 · build 0.26
 *   `[lunarot-os:1f3d157]` feat(tarot.draw): the draw's header is symbols now. Your sun, moon and rising; your seven planets, lit as the cards you turn call on them; and a mark for each card turned
 *   `[lunarot-os:0a6c4b1]` feat(tarot.draw): re-draw shuffles with the same afterimages as the deck, straight on from the knocks into the deal
