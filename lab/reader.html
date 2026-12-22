@@ -134,7 +134,7 @@ label input{display:none}
 @media (prefers-reduced-motion:reduce){#hv .bob,#hv .gh{animation:none}#hv .sp{transition:opacity .2s}}
 </style><script src="books.js"></script>
 <script>
-const BOOK=BOOKS[new URLSearchParams(location.search).get('b')]||BOOKS.geomancy, SHELF=parent!==window;
+const BKEY=BOOKS[new URLSearchParams(location.search).get('b')]?new URLSearchParams(location.search).get('b'):'geomancy',BOOK=BOOKS[BKEY], SHELF=parent!==window;
 if(SHELF){const st=document.createElement('style');st.textContent='label{display:none}';document.head.appendChild(st)}
 </script></head>
 <body><script>document.body.style.cssText=`--s:url(${BOOK.skin});--pl:url(${BOOK.pl})`</script><div id="b" role="button" tabindex="0" aria-label="A book. Tap to open or close, drag to turn, pinch to zoom."><i></i><i class="k e"></i><i class="k t"></i><i class="k o"></i><i class="k e"></i><i class="k t"></i><i class="k o"></i><div id="g"><u id="r"><u></u></u></div><b id="c"><em></em><em></em><em class="x"></em><em class="y"></em><em class="z"></em></b></div>
@@ -190,7 +190,7 @@ play=(T,to,done)=>{let t0=performance.now(),x0=X,y0=(Y%360+540)%360-180,end=M.ma
   if(f<end)r=requestAnimationFrame(step);else{busy=0;done&&done()}};r=requestAnimationFrame(step)},
 /* opening riffles: the gaps start wide, close up through the middle and
    open again into the last leaf, each nudged at random so no two runs match */
-riffle=()=>{let s=8,iv=[1.3,1,.8,.7,.7,.8,1,1.3];return F.map((_,i)=>{if(i>N-LP)return[[0,0]];let d=4.6+M.random()*.8,K=[[0,0],[s,0],[s+d,-180,'io']];if(i==N-LP)K.push([s+d+1.2,-178.5,'o'],[s+d+2.4,-180,'i']);s+=(iv[i]||1)*(.85+M.random()*.3);return K})},
+riffle=(to=0)=>{let s=8,iv=[1.3,1,.8,.7,.7,.8,1,1.3];return F.map((_,i)=>{if(i>N-LP+to)return[[0,0]];let d=4.6+M.random()*.8,K=[[0,0],[s,0],[s+d,-180,'io']];if(i==N-LP+to)K.push([s+d+1.2,-178.5,'o'],[s+d+2.4,-180,'i']);s+=(iv[i]||1)*(.85+M.random()*.3);return K})},
 /* the gust: shutting squeezes the air out of the fore-edge, and a few motes ride it out fast and flat, then lose the wind and settle */
 dust=n=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;let r=b.getBoundingClientRect(),U=$('u'),R=M.random,tr=(a,b)=>`translate3d(${a}px,${b}px,0)`;
  for(let i=0;i<n;i++){let m=document.createElement('i'),z=.8+R()*2.4,top=R()<.35,room=M.max(40,innerWidth-r.right),sx=top?r.left+r.width*(.3+R()*.6):r.right-r.width*.06,sy=top?r.top+6:r.top+r.height*(.12+R()*.76),dx=top?(R()-.3)*80:(.25+R()*.75)*M.min(240,room),dy=top?-(50+R()*110):(R()-.5)*50,t1=420+R()*380,t2=2200+R()*1600;
@@ -200,7 +200,7 @@ dust=n=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;let r=b
    setTimeout(()=>m.remove(),t1+t2+100)},R()*90)}},
 fr=1000/24,
 toggle=()=>{if(!pr){pq=1;return}if(busy)return;open=!open;dir=open?1:0;
- if(open){let p=riffle(),e=p[N-1][p[N-1].length-1][0];play({p,
+ if(open){let p=riffle(RTO);RTO=0;let e0=p[N-1][p[N-1].length-1][0];play({p,
   /* the close run backwards: a lift easing to a hover, the fall open, one soft rebound */
   q:[[0,1],[13,1],[14.5,.99,'h'],[18,1,'io']],
   c:[[0,0],[5,-17,'h'],[13,-180,'g'],[16,-176.5,'h'],[20,-180,'io']],
@@ -212,6 +212,10 @@ toggle=()=>{if(!pr){pq=1;return}if(busy)return;open=!open;dir=open?1:0;
   q:[[0,1],[T,1],[14.5,.99,'h'],[18,1,'io']],
   c:C0,
   o:[[0,1],[5,163/180,'h'],[T,0,'g'],[16,.02,'h'],[20,0,'io']]},[-14,-32],()=>{mg=0;A.fill(0);d()});setTimeout(()=>dust(14),T*fr)}},
+/* straight to a spread: shut, it opens there; open, the leaves between run over together */
+RTO=0,goto=kk=>{if(busy)return;kk=M.max(0,M.min(LP-1,kk|0));if(!open){RTO=kk;return toggle()}
+ let t=A.reduce((m,a,i)=>a<-90?i:m,0),j=N-LP+kk;if(j==t)return;let fw=j>t,L=F.map((_,i)=>fw?(i>t&&i<=j):(i>j&&i<=t)),n=0;dir=fw?1:0;
+ play({p:F.map((_,i)=>{if(!L[i])return[[0,A[i]]];let s=(fw?n++:(t-i))*1.1,a=fw?-180:0;return[[0,A[i]],[s,A[i]],[s+3,A[i]+(a-A[i])*.16,'h'],[s+10,a,'io']]}),c:[[0,-180]],q:[[0,1]],o:[[0,1]]},[X,(Y%360+540)%360-180])},
 /* open on set text, a tap on the right page turns on, on the left turns back; past either end it shuts */
 turn=fw=>{if(busy)return;if(!open||LP<2)return toggle();let t=A.reduce((m,a,i)=>a<-90?i:m,0),j=fw?t+1:t;if(j>=N||j<=N-LP)return toggle();
  let a=fw?-180:0,K=[[0,A[j]],[3,A[j]+(a-A[j])*.16,'h'],[11,a,'io'],[12.2,a+(fw?1.5:-1.5),'o'],[13.4,a,'i']];dir=fw?1:0;
@@ -230,12 +234,12 @@ on('wheel',e=>{e.preventDefault();Z=c(Z*M.exp(-e.deltaY*.0015));d()},{passive:!1
 /* the sharp skin follows once it has loaded */
 let own=0,hi=new Image,HI=BOOK.skin;HI&&(hi.onload=()=>own||document.body.style.setProperty('--s',`url(${HI})`),hi.src=HI);
 /* the pages must be inked before the book can open: a tap that comes early waits for them */
-let po=0,pi=new Image,ready=()=>{if(pr)return;pr=1;SHELF&&parent.postMessage({lnrtShelf:'ready'},'*');pq&&toggle()};pi.src='pages.webp';let pj=new Image;pj.src=BOOK.pl;
+let po=0,pi=new Image,Q=new URLSearchParams(location.search),ready=()=>{if(pr)return;pr=1;SHELF&&parent.postMessage({lnrtShelf:'ready'},'*');if(Q.get('open')){RTO=M.max(0,M.min(LP-1,+Q.get('k')||0));pq=1}pq&&toggle()};pi.src='pages.webp';let pj=new Image;pj.src=BOOK.pl;
 Promise.all([pi.decode().then(()=>po||document.body.style.setProperty('--pg','url(pages.webp)')).catch(()=>0),pj.decode().catch(()=>0),hi.decode?hi.decode().catch(()=>0):0]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(ready)));
 $('pf').onchange=e=>{let f=e.target.files[0];f&&(po=1)&&document.body.style.setProperty('--pg',`url(${URL.createObjectURL(f)})`)};
 /* wear your own skin: any image in the map's 108:74 shape */
 $('f').onchange=e=>{let f=e.target.files[0];f&&(own=1)&&document.body.style.setProperty('--s',`url(${URL.createObjectURL(f)})`)};
-window.__book={turn,toggle,fix,inB,state:()=>({open,busy,k:A.reduce((m,a,i)=>a<-90?i:m,0)-(N-LP)})};onresize=d;d()}</script><script>{
+window.__book={turn,toggle,goto,fix,inB,state:()=>({open,busy,k:A.reduce((m,a,i)=>a<-90?i:m,0)-(N-LP)})};onresize=d;d()}</script><script>{
 const S=BOOK.S||[],hv=document.getElementById('hv'),sp=hv.firstChild,[gh,fr]=sp.children,g=document.getElementById('g'),zm=document.getElementById('zm'),M=Math;
 const on=()=>hv.classList.contains('on');
 /* links open in a new tab; a hard word shows what it means, next to it */
@@ -266,6 +270,14 @@ const show=()=>{const st=__book.state();if(!st.open||st.k<0||st.k>=S.length)retu
 const lift=()=>{const st=__book.state();if(!st.open||st.busy||st.k<0||st.k>=S.length)return false;
  __book.fix(show)||show();return true};
 window.__holo=lift;
+/* a link to another part of the dossier: in the same volume, the text goes down, the leaves run to it and it comes back up;
+   in another volume, the shelf swaps the books (or, on its own, the reader loads the other one) and opens it there */
+const settle=cb=>{const w=()=>__book.state().busy?setTimeout(w,60):cb();setTimeout(w,80)};
+const follow=h=>{const[,b,k]=h.split(':');
+ if(b==BKEY){put();setTimeout(()=>{__book.goto(+k);settle(()=>settle(lift))},350);return}
+ if(SHELF)parent.postMessage({lnrtShelf:'go',b,k:+k},'*');
+ else location.href=`reader.html?b=${encodeURIComponent(b)}&k=${+k}&open=1&lift=1`};
+if(new URLSearchParams(location.search).get('lift')){const w=()=>{const s=__book.state();s.open&&!s.busy?setTimeout(lift,200):setTimeout(w,100)};setTimeout(w,400)}
 
 /* hologram gestures: tap turns, double tap zooms, pinch and wheel zoom, drag pans once zoomed,
    swipe left or right turns, swipe down puts the text back, swipe up zooms in */
@@ -285,7 +297,7 @@ const up=e=>{stop(e);const p=P.get(e.pointerId);if(!p)return;P.delete(e.pointerI
  if(e.type=='pointercancel')return;
  if(dist<10&&dt<400){
   const hit=document.elementFromPoint(e.clientX,e.clientY),a=hit&&hit.closest('#hv a'),w=hit&&hit.closest('#hv .w');
-  if(a||w){clearTimeout(tapT);lastTap=null;if(a){open(a.href,'_blank','noopener');el5.classList.remove('on')}else card(w);return}
+  if(a||w){clearTimeout(tapT);lastTap=null;el5.classList.remove('on');if(a){const h=a.getAttribute('href')||'';h.startsWith('#go:')?follow(h):open(a.href,'_blank','noopener')}else card(w);return}
   if(el5.classList.contains('on')){clearTimeout(tapT);lastTap=null;el5.classList.remove('on');return}
   if(lastTap&&e.timeStamp-lastTap.t<300&&M.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<40){clearTimeout(tapT);lastTap=null;
    zoomed()?home(true):zoomAt(rest*2,e.clientX,e.clientY,true);return}
