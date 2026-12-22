@@ -4,7 +4,8 @@
 
 # ✦ 2026
 
-## 22/12 · build 0.35
+## 22/12 · build 0.36
+*   `[lunarot-os:b688927]` perf(dossier): the shelf loads less than half what it did, and nothing inside the books until one is opened
 *   `[lunarot-os:b11d12f]` fix(dossier): no gap at the top and bottom of a book's spine
 *   `[lunarot-os:22540f3]` fix(dossier): no more room showing through the edges of a book
 *   `[lunarot-os:8c9ae37]` fix(dossier): lifted text has no shade, and every page shows on phones
