@@ -20,6 +20,8 @@ html,body{height:100%;background:#000;overflow:hidden;touch-action:none;user-sel
 .bk .bt{--u:54;--v:0;left:0;top:135px;width:220px;height:50px;transform:rotateX(-90deg) translateZ(160px)}
 /* a little shade between neighbours so each spine reads on its own */
 .bk .sp::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0008,#0000 18%,#0000 82%,#0008)}
+/* opacity goes on the faces, not the box, so a ghost keeps its depth */
+.bk.gh{pointer-events:none}.bk.gh i{opacity:var(--go)}
 #pl{position:absolute;left:50%;height:16px;transform:translateX(-50%);background:linear-gradient(180deg,#3a3a3a 0,#1c1c1c 2px,#0c0c0c 100%);box-shadow:0 18px 40px #000}
 #pl::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:22px;background:linear-gradient(0deg,#111,#0000)}
 iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s ease}
@@ -57,7 +59,12 @@ sc.addEventListener('pointerup',e=>{const d=down;down=null;if(!d||!d.b||busy||cu
 /* how far a book comes straight out before it turns: clear of its neighbours' covers */
 const OUT=i=>{const p=pose[i];return 110*p.s*M.max(...B.map(([,z])=>z[0]))*2+40};
 const fly=document.getElementById('fly');
-const run=(b,K,ms)=>new Promise(res=>{const a=b.animate(K,{duration:ms,easing:ease,fill:'forwards'});a.onfinish=()=>{b.style.transform=K[K.length-1].transform;a.cancel();res()}});
+/* afterimages: copies of the book run the same path a beat behind, each fainter, as the deck's cards do */
+const GH=[[40,.42],[85,.27],[135,.15],[190,.06]],still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const run=(b,K,ms)=>new Promise(res=>{const a=b.animate(K,{duration:ms,easing:ease,fill:'forwards'});
+ if(!still)GH.forEach(([d,o])=>{const g=b.cloneNode(true);g.classList.add('gh');delete g.dataset.b;g.style.setProperty('--go',o);b.parentNode.insertBefore(g,b);
+  const ga=g.animate(K,{duration:ms,delay:d,easing:ease,fill:'both'});ga.onfinish=()=>g.remove()});
+ a.onfinish=()=>{b.style.transform=K[K.length-1].transform;a.cancel();res()}});
 const take=async b=>{busy=true;cur=b;const i=els.indexOf(b),n=b.dataset.b,o=OUT(i);
  frame=document.createElement('iframe');frame.src=`reader.html?b=${n}`;document.body.appendChild(frame);
  let ready=false,moved=false;const go=()=>{if(!ready||!moved)return;frame.classList.add('on');frame.focus();setTimeout(()=>{b.style.visibility='hidden';busy=false},260)};
