@@ -67,10 +67,10 @@ const run=(b,K,ms)=>new Promise(res=>{const a=b.animate(K,{duration:ms,easing:ea
  if(!still)GH.forEach(([d,o])=>{const g=b.cloneNode(true);g.classList.add('gh');delete g.dataset.b;g.style.setProperty('--go',o);b.parentNode.insertBefore(g,b);
   const ga=g.animate(K,{duration:ms,delay:d,easing:ease,fill:'both'});ga.onfinish=()=>g.remove()});
  a.onfinish=()=>{b.style.transform=K[K.length-1].transform;a.cancel();res()}});
-const take=async(b,at)=>{busy=true;cur=b;const i=els.indexOf(b),n=b.dataset.b,o=OUT(i);
- frame=document.createElement('iframe');frame.src=`reader.html?b=${n}`+(at!=null?`&k=${at}&open=1&lift=1`:'');document.body.appendChild(frame);
+const take=async(b,at,up=true)=>{busy=true;cur=b;const i=els.indexOf(b),n=b.dataset.b,o=OUT(i);
+ frame=document.createElement('iframe');frame.src=`reader.html?b=${n}`+(at!=null?`&k=${at}&open=1`+(up?'&lift=1':''):'');document.body.appendChild(frame);
  let ready=false,moved=false;const go=()=>{if(!ready||!moved)return;frame.classList.add('on');frame.focus();setTimeout(()=>{b.style.visibility='hidden';busy=false},260)};
- onmessage=e=>{const m=e.data&&e.data.lnrtShelf;if(m=='ready'){ready=true;go()}else if(m=='back')give();else if(m=='go')swap(e.data.b,e.data.k)};
+ onmessage=e=>{const m=e.data&&e.data.lnrtShelf;if(m=='ready'){ready=true;go()}else if(m=='back')give();else if(m=='go')swap(e.data.b,e.data.k,e.data.up!==false)};
  b.style.transition='none';
  /* straight out between its neighbours, then turn to you where nothing can cut through it */
  await run(b,[{transform:shelfT(i,6,14)},{transform:shelfT(i,10,o)}],340);
@@ -85,7 +85,7 @@ const give=async()=>{if(!cur||busy)return;busy=true;const b=cur,i=els.indexOf(b)
  await run(b,[{transform:shelfT(i,10,o)},{transform:shelfT(i)}],380);
  cur=null;busy=false};
 /* a link in one volume to another: this one goes home, that one comes out and opens where the link points */
-const swap=async(n,k)=>{const t=els.find(e=>e.dataset.b===n);if(!t||busy)return;await give();take(t,k)};
+const swap=async(n,k,up)=>{const t=els.find(e=>e.dataset.b===n);if(!t||busy)return;await give();take(t,k,up)};
 addEventListener('resize',()=>{layout();cur&&(cur.style.transform=readT(els.indexOf(cur)))});
 layout();
 }</script>
