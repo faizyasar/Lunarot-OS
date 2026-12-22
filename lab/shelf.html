@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>shelf</title>
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{height:100%;background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#sc{position:fixed;inset:0;perspective:1600px}
+/* one book: the reader's own box, 44 x 64 x 10 map units at --p px each, wearing a skin map of 108 x 74 */
+.bk{--p:5px;position:absolute;left:0;top:0;width:220px;height:320px;margin:-160px 0 0 -110px;transform-style:preserve-3d;cursor:pointer;will-change:transform}
+.bk i{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--s) calc(var(--u)*var(--p)*-1) calc(var(--v)*var(--p)*-1)/calc(108*var(--p)) calc(74*var(--p))}
+.bk .fr{--u:10;--v:10;left:0;top:0;width:220px;height:320px;transform:translateZ(25px)}
+.bk .bc{--u:64;--v:10;left:0;top:0;width:220px;height:320px;transform:rotateY(180deg) translateZ(25px)}
+.bk .sp{--u:0;--v:10;left:85px;top:0;width:50px;height:320px;transform:rotateY(-90deg) translateZ(110px)}
+.bk .ed{--u:54;--v:10;left:85px;top:0;width:50px;height:320px;transform:rotateY(90deg) translateZ(110px)}
+.bk .tp{--u:10;--v:0;left:0;top:135px;width:220px;height:50px;transform:rotateX(90deg) translateZ(160px)}
+.bk .bt{--u:54;--v:0;left:0;top:135px;width:220px;height:50px;transform:rotateX(-90deg) translateZ(160px)}
+/* a little shade between neighbours so each spine reads on its own */
+.bk .sp::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0008,#0000 18%,#0000 82%,#0008)}
+#pl{position:absolute;left:50%;height:16px;transform:translateX(-50%);background:linear-gradient(180deg,#3a3a3a 0,#1c1c1c 2px,#0c0c0c 100%);box-shadow:0 18px 40px #000}
+#pl::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:22px;background:linear-gradient(0deg,#111,#0000)}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s ease}
+iframe.on{opacity:1;pointer-events:auto}
+</style></head>
+<body>
+<div id="sc"><div id="pl"></div></div>
+<script>{
+const M=Math,sc=document.getElementById('sc'),pl=document.getElementById('pl');
+/* five books; h is each one's height against the others */
+const B=[['geomancy',1],['lunarot',1.04],['dossier',.95],['metamorphosis',1.01],['deka-archives',.97]];
+const skin=n=>`url(shelf-skin-${n}.webp)`;
+const els=B.map(([n,h])=>{const e=document.createElement('div');e.className='bk';e.dataset.b=n;e.style.setProperty('--s',skin(n));
+ e.innerHTML='<i class="bc"></i><i class="bt"></i><i class="tp"></i><i class="ed"></i><i class="sp"></i><i class="fr"></i>';sc.appendChild(e);return e});
+/* where each book stands: spines out, bottoms on the plank */
+let pose=[];
+const layout=()=>{const W=innerWidth,H=innerHeight,sh=M.min(1.25,H*.5/320,W*.92/(B.reduce((s,[,h])=>s+50*h,0)+6*B.length)),
+ tot=B.reduce((s,[,h])=>s+50*h*sh+6,0)-6,base=H*.5+160*sh*.92;let x=W/2-tot/2;
+ pose=B.map(([,h])=>{const w=50*h*sh,c={x:x+w/2,y:base-160*h*sh,s:h*sh};x+=w+6;return c});
+ pl.style.top=base+'px';pl.style.width=(tot+80*sh)+'px';
+ els.forEach((e,i)=>{if(e!==cur)e.style.transform=shelfT(i)})};
+const shelfT=(i,lift=0,out=0)=>{const p=pose[i];return `translate3d(${p.x}px,${p.y-lift}px,${out}px) scale(${p.s}) rotateX(-10deg) rotateY(90deg)`};
+/* the reader's closed pose: centred, its own fit, turned to show the cover */
+const readT=()=>{const c=M.min(innerWidth/320,innerHeight/440,1.6);return `translate3d(${innerWidth/2}px,${innerHeight/2}px,0px) scale(${c}) rotateX(-14deg) rotateY(-32deg)`};
+let cur=null,frame=null,busy=false;
+const ease='cubic-bezier(.3,.7,.2,1)';
+/* desktop: the spine under the pointer leans out a little */
+sc.addEventListener('pointerover',e=>{const b=e.target.closest('.bk');if(!b||busy||b===cur)return;const i=els.indexOf(b);b.style.transition='transform .25s ease';b.style.transform=shelfT(i,6,14)});
+sc.addEventListener('pointerout',e=>{const b=e.target.closest('.bk');if(!b||busy||b===cur)return;const i=els.indexOf(b);b.style.transform=shelfT(i)});
+/* tap a spine: the book slides off the shelf, turns its cover to you, and the reader takes over */
+let down=null;
+sc.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:e.timeStamp,b:e.target.closest('.bk')}});
+sc.addEventListener('pointerup',e=>{const d=down;down=null;if(!d||!d.b||busy||cur)return;if(M.hypot(e.clientX-d.x,e.clientY-d.y)>10)return;take(d.b)});
+const take=b=>{busy=true;cur=b;const i=els.indexOf(b),n=b.dataset.b;
+ frame=document.createElement('iframe');frame.src=`reader.html?b=${n}`;document.body.appendChild(frame);
+ let ready=false,moved=false;const go=()=>{if(!ready||!moved)return;frame.classList.add('on');frame.focus();setTimeout(()=>{b.style.visibility='hidden';busy=false},260)};
+ onmessage=e=>{const m=e.data&&e.data.lnrtShelf;if(m=='ready'){ready=true;go()}else if(m=='back')give()};
+ b.style.transition='none';b.style.zIndex=10;
+ const a=b.animate([{transform:shelfT(i,6,14)},{transform:shelfT(i,10,150),offset:.32},{transform:readT()}],{duration:950,easing:ease,fill:'forwards'});
+ a.onfinish=()=>{b.style.transform=readT();a.cancel();moved=true;go()}};
+/* back: the reader goes, the book turns its spine out and slides home */
+const give=()=>{if(!cur||busy)return;busy=true;const b=cur,i=els.indexOf(b);b.style.visibility='';b.style.transform=readT();
+ frame.classList.remove('on');setTimeout(()=>{frame&&frame.remove();frame=null},300);
+ const a=b.animate([{transform:readT()},{transform:shelfT(i,10,150),offset:.62},{transform:shelfT(i)}],{duration:900,easing:ease,fill:'forwards'});
+ a.onfinish=()=>{b.style.transform=shelfT(i);a.cancel();b.style.zIndex='';cur=null;busy=false}};
+addEventListener('resize',()=>{layout();cur&&(cur.style.transform=readT())});
+layout();
+}</script>
+</body></html>
