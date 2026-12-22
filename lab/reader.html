@@ -105,12 +105,24 @@ label input{display:none}
 #hv .pg .orn{text-align:center;font:8px "Cormorant Garamond",Georgia,serif;color:rgba(239,237,232,.62);margin:4px 0 6px}
 #hv .pg code{font:8.6px "JetBrains Mono",ui-monospace,monospace,"Noto Sans JP",sans-serif;letter-spacing:-.02em}
 #hv .pg b{font-weight:600}
+#hv .pg a{color:inherit;text-decoration:underline;text-decoration-thickness:.6px;text-underline-offset:1.6px}
+#hv .pg .w{text-decoration:underline dotted;text-decoration-color:rgba(239,237,232,.62);text-decoration-thickness:.8px;text-underline-offset:2px}
 #hv .pg .fp{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center}
 #hv .pg .fp .rb{margin:0 0 18px}
 #hv .pg .fp .nu{font:italic 11px "Cormorant Garamond",Georgia,serif;color:rgba(239,237,232,.62);margin-bottom:10px}
 #hv .pg .fp .tt{font:30px/32px "UnifrakturMaguntia",serif,"Noto Sans JP",sans-serif;margin:0 0 6px}
 #hv .pg .fp .st{font:italic 11px/13.7px "Cormorant Garamond",Georgia,serif,"Noto Sans JP",sans-serif;color:rgba(239,237,232,.62);max-width:150px}
 #hv .pg .fp .orn{margin-top:16px}
+#hv .pg a,#hv .pg .w{cursor:pointer}
+/* a hard word, tapped: what it means, plainly, floating by the word */
+#el5{position:fixed;left:0;top:0;width:min(340px,92vw);padding:34px 40px;color:#efede8;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .25s ease,transform .25s ease;
+ background:rgba(0,0,0,.84);-webkit-backdrop-filter:blur(12px) brightness(.3);backdrop-filter:blur(12px) brightness(.3);text-shadow:0 0 3px rgba(239,237,232,.45);
+ --fe:linear-gradient(90deg,transparent,#000 32px,#000 calc(100% - 32px),transparent),linear-gradient(transparent,#000 30px,#000 calc(100% - 30px),transparent);
+ -webkit-mask-image:var(--fe);mask-image:var(--fe);-webkit-mask-composite:source-in;mask-composite:intersect}
+#el5.on{opacity:1;transform:none;pointer-events:auto}
+#el5 b{display:block;font:400 21px/24px "UnifrakturMaguntia",serif;margin-bottom:6px}
+#el5 p{font:16px/20px "Cormorant Garamond",Georgia,serif;margin:0 0 9px;text-align:left}
+#el5 a{font:10px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;color:rgba(239,237,232,.75);text-decoration:underline;text-underline-offset:3px}
 #hv .fo{position:absolute;bottom:18px;font:italic 8px "Cormorant Garamond",serif;color:rgba(239,237,232,.55)}#hv .L .fo{left:22px}#hv .R .fo{right:22px}
 #hv .ini b:not(:first-child){float:none;font:inherit;font-weight:600;margin:0}
 #zm{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:4px;align-items:center;opacity:0;transition:opacity .4s;
@@ -126,7 +138,7 @@ const BOOK=BOOKS[new URLSearchParams(location.search).get('b')]||BOOKS.geomancy,
 if(SHELF){const st=document.createElement('style');st.textContent='label{display:none}';document.head.appendChild(st)}
 </script></head>
 <body><script>document.body.style.cssText=`--s:url(${BOOK.skin});--pl:url(${BOOK.pl})`</script><div id="b" role="button" tabindex="0" aria-label="A book. Tap to open or close, drag to turn, pinch to zoom."><i></i><i class="k e"></i><i class="k t"></i><i class="k o"></i><i class="k e"></i><i class="k t"></i><i class="k o"></i><div id="g"><u id="r"><u></u></u></div><b id="c"><em></em><em></em><em class="x"></em><em class="y"></em><em class="z"></em></b></div>
-<div id="u"></div><div id="hv"><div class="sp"><div class="bob gh"></div><div class="bob fr"></div></div><div id="zm"><i data-z="-">−</i><b data-z="0">1.5×</b><i data-z="+">+</i></div></div><label>skin<input type="file" accept="image/*" id="f"></label><label style="right:auto;left:14px">pages<input type="file" accept="image/*" id="pf"></label>
+<div id="u"></div><div id="hv"><div class="sp"><div class="bob gh"></div><div class="bob fr"></div></div><div id="el5"></div><div id="zm"><i data-z="-">−</i><b data-z="0">1.5×</b><i data-z="+">+</i></div></div><label>skin<input type="file" accept="image/*" id="f"></label><label style="right:auto;left:14px">pages<input type="file" accept="image/*" id="pf"></label>
 <script>{
 document.documentElement.className='j';
 let $=x=>document.getElementById(x),b=$('b'),C=$('c'),M=Math,N=9,
@@ -226,18 +238,25 @@ $('f').onchange=e=>{let f=e.target.files[0];f&&(own=1)&&document.body.style.setP
 window.__book={turn,toggle,fix,inB,state:()=>({open,busy,k:A.reduce((m,a,i)=>a<-90?i:m,0)-(N-LP)})};onresize=d;d()}</script><script>{
 const S=BOOK.S||[],hv=document.getElementById('hv'),sp=hv.firstChild,[gh,fr]=sp.children,g=document.getElementById('g'),zm=document.getElementById('zm'),M=Math;
 const on=()=>hv.classList.contains('on');
+/* links open in a new tab; a hard word shows what it means, next to it */
+const el5=document.getElementById('el5'),G=typeof GLOSS!='undefined'?GLOSS:[];
+const card=w=>{const g=G[+w.dataset.k];if(!g)return;const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+ el5.innerHTML=`<b>${esc(g[0])}</b><p>${g[1]}</p>`+(g[2]?`<a href="${esc(g[2])}">read more ↗</a>`:'');
+ const r=w.getBoundingClientRect(),cw=el5.offsetWidth,ch=el5.offsetHeight;
+ const x=M.max(4,M.min(innerWidth-cw-4,r.left+r.width/2-cw/2)),y=r.bottom+ch+4<innerHeight?r.bottom-6:M.max(4,r.top-ch+6);
+ el5.style.left=x+'px';el5.style.top=y+'px';el5.classList.add('on')};
 /* the hologram's state: its centre on screen and its scale; base is the page as drawn, rest is where a lift settles */
 let cx=0,cy=0,sc=1,base=1,rest=1,gx=0,gy=0;
 const anchor=()=>{const r=g.getBoundingClientRect();base=r.height/314;gx=r.left;gy=r.top+r.height/2;rest=M.min(base*1.5,M.max(base,innerWidth*.96/434),innerHeight*.94/314)};
 const lo=()=>base*.9,hi=()=>base*5;
 const clampC=()=>{const w=434*sc,h=314*sc,ax=M.max(0,(w-innerWidth)/2)+innerWidth*.3,ay=M.max(0,(h-innerHeight)/2)+innerHeight*.3;
  cx=M.min(innerWidth/2+ax,M.max(innerWidth/2-ax,cx));cy=M.min(innerHeight/2+ay,M.max(innerHeight/2-ay,cy))};
-const draw=(anim=true)=>{sp.style.transition=anim?'':'opacity .45s ease,filter .5s ease';clampC();
+const draw=(anim=true)=>{el5.classList.remove('on');sp.style.transition=anim?'':'opacity .45s ease,filter .5s ease';clampC();
  sp.style.transform=`translate(${cx-217}px,${cy-157}px) scale(${sc})`;zm.querySelector('b').textContent=(sc/base).toFixed(1)+'×'};
 const zoomAt=(ns,fx,fy,anim)=>{ns=M.min(hi(),M.max(lo(),ns));cx=fx+(cx-fx)*ns/sc;cy=fy+(cy-fy)*ns/sc;sc=ns;draw(anim)};
 const home=anim=>{anchor();sc=rest;cx=gx;cy=gy;draw(anim)};
 const zoomed=()=>sc>rest*1.04;
-const put=()=>{if(!on())return;hv.classList.remove('on');anchor();sc=base;cx=gx;cy=gy;draw()};
+const put=()=>{el5.classList.remove('on');if(!on())return;hv.classList.remove('on');anchor();sc=base;cx=gx;cy=gy;draw()};
 window.__mv=put;
 /* lift the resting spread's text off its page */
 const show=()=>{const st=__book.state();if(!st.open||st.k<0||st.k>=S.length)return;
@@ -265,6 +284,9 @@ const up=e=>{stop(e);const p=P.get(e.pointerId);if(!p)return;P.delete(e.pointerI
  const dx=e.clientX-p.x0,dy=e.clientY-p.y0,dt=e.timeStamp-p.t0,dist=M.hypot(dx,dy);
  if(e.type=='pointercancel')return;
  if(dist<10&&dt<400){
+  const hit=document.elementFromPoint(e.clientX,e.clientY),a=hit&&hit.closest('#hv a'),w=hit&&hit.closest('#hv .w');
+  if(a||w){clearTimeout(tapT);lastTap=null;if(a){open(a.href,'_blank','noopener');el5.classList.remove('on')}else card(w);return}
+  if(el5.classList.contains('on')){clearTimeout(tapT);lastTap=null;el5.classList.remove('on');return}
   if(lastTap&&e.timeStamp-lastTap.t<300&&M.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<40){clearTimeout(tapT);lastTap=null;
    zoomed()?home(true):zoomAt(rest*2,e.clientX,e.clientY,true);return}
   lastTap={t:e.timeStamp,x:e.clientX,y:e.clientY};tapT=setTimeout(()=>{lastTap=null;__book.turn(true)},300);return}
@@ -272,6 +294,8 @@ const up=e=>{stop(e);const p=P.get(e.pointerId);if(!p)return;P.delete(e.pointerI
  if(M.abs(dx)>M.abs(dy)&&M.abs(dx)>50)__book.turn(dx<0);
  else if(dy>60)put();
  else if(dy<-60)zoomAt(sc*1.5,innerWidth/2,innerHeight/2,true)};
+/* a tap on a link is opened above, in a new tab; the browser's own click must not take the reader away */
+hv.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault()},true);
 hv.addEventListener('pointerup',up);hv.addEventListener('pointercancel',up);
 hv.addEventListener('wheel',e=>{stop(e);e.preventDefault();zoomAt(sc*M.exp(-e.deltaY*(e.ctrlKey?.01:.0015)),e.clientX,e.clientY,false)},{passive:false});
 /* the zoom marks */
