@@ -66,8 +66,8 @@ label input{display:none}
 #hv.on{pointer-events:auto}
 /* lifted, the text stands over the book; the book itself blurs and sinks back, the room around it is left alone */
 #b{transition:filter .5s ease}html.holo #b{filter:blur(5px) brightness(.55)}
-/* the lifted text carries its own soft shade, just behind the words, so it reads on any room */
-#hv .sp::before{content:'';position:absolute;inset:-14px -18px;background:rgba(8,8,8,.8);filter:blur(16px);border-radius:28px}
+/* in a pale room the lifted text turns to ink and the book behind it pales instead of darkening */
+html.day #hv .fr,html.day #zm{filter:invert(1) hue-rotate(180deg)}html.day #hv .gh{filter:blur(.6px) invert(1) hue-rotate(180deg)}html.day.holo #b{filter:blur(5px) opacity(.45)}
 #hv{touch-action:none}#hv .sp{position:absolute;left:0;top:0;width:434px;height:314px;display:flex;transform-origin:50% 50%;
  opacity:0;filter:blur(6px);transition:opacity .45s ease,filter .5s ease,transform .6s cubic-bezier(.2,.9,.25,1)}
 #hv.on .sp{opacity:1;filter:blur(0)}
@@ -134,7 +134,6 @@ label input{display:none}
 #zm{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:4px;align-items:center;opacity:0;transition:opacity .4s;
  font:11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;color:rgba(239,237,232,.7);user-select:none}
 #hv.on #zm{opacity:1}
-#zm::before{content:'';position:absolute;inset:-6px -14px;z-index:-1;background:rgba(8,8,8,.75);filter:blur(10px);border-radius:20px}
 #zm i,#zm b{font-style:normal;font-weight:400;cursor:pointer;padding:10px 12px;text-shadow:0 0 4px #000,0 0 10px #000,0 0 18px #000}
 #zm{z-index:2}
 #zm i{font-size:16px}
@@ -161,7 +160,9 @@ face=(e,w,h,t)=>{e.style.display=w>.4&&h>.4?'':'none';e.style.width=w+'px';e.sty
 CM=[1,2,3,4,5,6,7,8,9,10,11,14,12,13,15,16,17,18,19,20],
 /* the last LP spreads are set text of their own, built in so they are there the moment the book opens; the riffle lands on the first */
 LP=BOOK.LP,L0=2*N+2-2*LP,
-pg=(e,n,ox,gr)=>{let k=CM[n]-1;if(n>=L0){e.style.background=`${gr?gr+',':''}var(--pl) ${-((n-L0)*217+ox)}px 0/${434*LP}px 314px no-repeat,#e5e0da`;return}e.style.background=`${gr?gr+',':''}var(--pg,none) ${-((k%5)*217+ox)}px ${-((k/5|0)*314)}px/1085px 1256px no-repeat,${n<3?'#e9e4d8':'#e8dfca'}`},
+/* set text comes as rows of PC spreads, so no image is wider than a phone will draw in 3D */
+PC=BOOK.C||LP,PR=M.ceil(LP/PC),
+pg=(e,n,ox,gr)=>{let k=CM[n]-1;if(n>=L0){let q=n-L0,cx=q%(2*PC),cy=q/(2*PC)|0;e.style.background=`${gr?gr+',':''}var(--pl) ${-(cx*217+ox)}px ${-cy*314}px/${434*PC}px ${314*PR}px no-repeat,#e5e0da`;return}e.style.background=`${gr?gr+',':''}var(--pg,none) ${-((k%5)*217+ox)}px ${-((k/5|0)*314)}px/1085px 1256px no-repeat,${n<3?'#e9e4d8':'#e8dfca'}`},
 _p=F.forEach((e,i)=>{let[a,v,o]=e.children,[c,w]=o.children,g='linear-gradient(90deg,#0004,#0000 24%)';pg(a,2*i+1,0,g);pg(c,2*i+1,107.5);pg(v,2*i+2,108.5,'linear-gradient(270deg,#0004,#0000 24%)');pg(w,2*i+2,0)}),
 _g=pg($('g'),2*N+1,0,'linear-gradient(90deg,#0004,#0000 12%)'),
 /* the book's own size: width and thickness scale together so page turns stay true, height on its own */
@@ -277,6 +278,9 @@ const show=()=>{const st=__book.state();if(!st.open||st.k<0||st.k>=S.length)retu
 const lift=()=>{const st=__book.state();if(!st.open||st.busy||st.k<0||st.k>=S.length)return false;
  __book.fix(show)||show();return true};
 window.__holo=lift;
+/* is the room around the dossier pale? the site marks its daylight on its own root */
+const day=()=>{let d=false;try{d=window.top.document.documentElement.classList.contains('lnrt-day')}catch(e){}document.documentElement.classList.toggle('day',d)};
+day();try{new MutationObserver(day).observe(window.top.document.documentElement,{attributes:true,attributeFilter:['class']})}catch(e){}
 /* a link to another part of the dossier: in the same volume, the text goes down, the leaves run to it and it comes back up;
    in another volume, the shelf swaps the books (or, on its own, the reader loads the other one) and opens it there */
 const settle=cb=>{const w=()=>__book.state().busy?setTimeout(w,60):cb();setTimeout(w,80)};
