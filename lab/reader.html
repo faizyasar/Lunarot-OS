@@ -100,9 +100,8 @@ label input{display:none}
 <script>
 const BOOK=BOOKS[new URLSearchParams(location.search).get('b')]||BOOKS.geomancy, SHELF=parent!==window;
 if(SHELF){const st=document.createElement('style');st.textContent='label{display:none}';document.head.appendChild(st)}
-</script><style>#c em:first-child{border-radius:0 var(--rc,0) var(--rc,0) 0}#c em:last-child,#b>i:first-child{border-radius:var(--rc,0) 0 0 var(--rc,0)}#c em:last-child:after{border-radius:inherit}</style>
-</head>
-<body><script>document.body.style.cssText=`--s:url(${BOOK.skin});--pl:url(${BOOK.pl});--rc:${BOOK.rc}px`</script><div id="b" role="button" tabindex="0" aria-label="A book. Tap to open or close, drag to turn, pinch to zoom."><i></i><i class="k e"></i><i class="k t"></i><i class="k o"></i><i class="k e"></i><i class="k t"></i><i class="k o"></i><div id="g"><u id="r"><u></u></u></div><b id="c"><em></em><em></em><em class="x"></em><em class="y"></em><em class="z"></em></b></div>
+</script></head>
+<body><script>document.body.style.cssText=`--s:url(${BOOK.skin});--pl:url(${BOOK.pl})`</script><div id="b" role="button" tabindex="0" aria-label="A book. Tap to open or close, drag to turn, pinch to zoom."><i></i><i class="k e"></i><i class="k t"></i><i class="k o"></i><i class="k e"></i><i class="k t"></i><i class="k o"></i><div id="g"><u id="r"><u></u></u></div><b id="c"><em></em><em></em><em class="x"></em><em class="y"></em><em class="z"></em></b></div>
 <div id="u"></div><div id="hv"><div class="sp"><div class="bob gh"></div><div class="bob fr"></div></div><div id="zm"><i data-z="-">−</i><b data-z="0">1.5×</b><i data-z="+">+</i></div></div><label>skin<input type="file" accept="image/*" id="f"></label><label style="right:auto;left:14px">pages<input type="file" accept="image/*" id="pf"></label>
 <script>{
 document.documentElement.className='j';
