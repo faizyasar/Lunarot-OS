@@ -41,7 +41,8 @@ const M=Math,sc=document.getElementById('sc'),pl=document.getElementById('pl');
 /* ?set=dossier stands one set on the plank; without it, the books that belong to no set */
 const SET=new URLSearchParams(location.search).get('set');
 const B=Object.keys(BOOKS).filter(n=>(BOOKS[n].set||null)===SET).map(n=>[n,BOOKS[n].size]);
-const skin=n=>`url(shelf-skin-${n}.webp)`;
+/* the shelf wears a small copy of each skin when one is given; the full one waits for the reader */
+const skin=n=>`url(${BOOKS[n]&&BOOKS[n].th||`shelf-skin-${n}.webp`})`;
 const els=B.map(([n])=>{const e=document.createElement('div');e.className='bk';e.dataset.b=n;e.style.setProperty('--s',skin(n));
  e.innerHTML='<i class="bc"></i><i class="bt"></i><i class="tp"></i><i class="ed"></i><i class="sp"></i><i class="fr"></i>';sc.appendChild(e);return e});
 /* where each book stands: spines out, bottoms on the plank */
