@@ -140,7 +140,7 @@ html.day #hv .fr,html.day #zm{filter:invert(1) hue-rotate(180deg)}html.day #hv .
 #zm{z-index:2}
 #zm i{font-size:16px}
 @media (prefers-reduced-motion:reduce){#hv .bob,#hv .gh{animation:none}#hv .sp{transition:opacity .2s}}
-</style><script src="books.js"></script>
+</style><script src="books.js"></script><script>document.write(`<script src="text/${encodeURIComponent(BOOKS[new URLSearchParams(location.search).get("b")]?new URLSearchParams(location.search).get("b"):Object.keys(BOOKS)[0])}.js"><\/script><script src="text/gloss.js"><\/script>`)</script>
 <script>
 const BKEY=BOOKS[new URLSearchParams(location.search).get('b')]?new URLSearchParams(location.search).get('b'):Object.keys(BOOKS)[0],BOOK=BOOKS[BKEY], SHELF=parent!==window;
 if(SHELF){const st=document.createElement('style');st.textContent='label{display:none}';document.head.appendChild(st)}
