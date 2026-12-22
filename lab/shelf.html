@@ -8,7 +8,8 @@
 *{margin:0;box-sizing:border-box}
 html,body{height:100%;background:transparent;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 #sc{position:fixed;inset:0;perspective:1600px;transform-style:preserve-3d}
-#pw{position:fixed;inset:0;pointer-events:none}
+/* no plank: only the books are drawn */
+#pw{display:none}
 /* a book in hand leaves the shelf's space for one of its own, the same camera, drawn in front */
 #fly{position:fixed;inset:0;perspective:1600px;transform-style:preserve-3d;pointer-events:none}
 /* one book: the reader's own box, 44 x 64 x 10 map units at --p px each, wearing a skin map of 108 x 74 */
@@ -26,8 +27,10 @@ html,body{height:100%;background:transparent;overflow:hidden;touch-action:none;u
 .bk.gh{pointer-events:none}.bk.gh i{opacity:var(--go)}
 #pl{position:absolute;left:50%;height:16px;transform:translateX(-50%);background:linear-gradient(180deg,#3a3a3a 0,#1c1c1c 2px,#0c0c0c 100%);box-shadow:0 18px 40px #000}
 #pl::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:22px;background:linear-gradient(0deg,#111,#0000)}
-iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s ease}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent;color-scheme:dark;opacity:0;pointer-events:none;transition:opacity .25s ease}
 iframe.on{opacity:1;pointer-events:auto}
+/* with nothing behind the reader, the other books step back while one is read */
+#sc{transition:opacity .3s ease}body.reading #sc{opacity:0}
 </style></head>
 <body>
 <script src="books.js"></script>
@@ -71,7 +74,7 @@ const run=(b,K,ms)=>new Promise(res=>{const a=b.animate(K,{duration:ms,easing:ea
  a.onfinish=()=>{b.style.transform=K[K.length-1].transform;a.cancel();res()}});
 const take=async(b,at,up=true)=>{busy=true;cur=b;const i=els.indexOf(b),n=b.dataset.b,o=OUT(i);
  frame=document.createElement('iframe');frame.src=`reader.html?b=${n}`+(at!=null?`&k=${at}&open=1`+(up?'&lift=1':''):'');document.body.appendChild(frame);
- let ready=false,moved=false;const go=()=>{if(!ready||!moved)return;frame.classList.add('on');frame.focus();setTimeout(()=>{b.style.visibility='hidden';busy=false},260)};
+ let ready=false,moved=false;const go=()=>{if(!ready||!moved)return;frame.classList.add('on');document.body.classList.add('reading');frame.focus();setTimeout(()=>{b.style.visibility='hidden';busy=false},260)};
  onmessage=e=>{const m=e.data&&e.data.lnrtShelf;if(m=='ready'){ready=true;go()}else if(m=='back')give();else if(m=='go')swap(e.data.b,e.data.k,e.data.up!==false)};
  b.style.transition='none';
  /* straight out between its neighbours, then turn to you where nothing can cut through it */
@@ -81,7 +84,7 @@ const take=async(b,at,up=true)=>{busy=true;cur=b;const i=els.indexOf(b),n=b.data
  moved=true;go()};
 /* back: the reader goes, the book turns its spine out in front of the shelf, then slides straight home */
 const give=async()=>{if(!cur||busy)return;busy=true;const b=cur,i=els.indexOf(b),o=OUT(i);b.style.visibility='';b.style.transform=readT(i);
- frame.classList.remove('on');setTimeout(()=>{frame&&frame.remove();frame=null},300);
+ frame.classList.remove('on');document.body.classList.remove('reading');setTimeout(()=>{frame&&frame.remove();frame=null},300);
  await run(b,[{transform:readT(i)},{transform:shelfT(i,10,o)}],620);
  sc.appendChild(b);
  await run(b,[{transform:shelfT(i,10,o)},{transform:shelfT(i)}],380);
