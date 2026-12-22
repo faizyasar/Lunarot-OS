@@ -5,7 +5,7 @@
 <link rel="preload" href="pages.webp" as="image" type="image/webp" fetchpriority="high">
 <style>
 *{margin:0;box-sizing:border-box}
-body{height:100vh;background:#000;display:grid;place-items:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;perspective:1600px}
+html,body{background:transparent}body{height:100vh;background:transparent;display:grid;place-items:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;perspective:1600px}
 /* skin: faces unfolded Minecraft style on a 108x74 map; one map unit = --p css px */
 #b{--p:5px;--w:calc(44*var(--p));--h:calc(64*var(--p));--d:calc(10*var(--p));position:relative;width:var(--w);height:var(--h);transform-style:preserve-3d;transform:rotateX(-14deg) rotateY(-32deg)}
 #b i,#b em{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--s) calc(var(--u)*var(--p)*-1) calc(var(--v)*var(--p)*-1)/calc(108*var(--p)) calc(74*var(--p))}
@@ -59,9 +59,9 @@ label input{display:none}
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=UnifrakturMaguntia&family=Uncial+Antiqua&display=swap" rel="stylesheet">
 <style>
 /* the hologram: the spread's own text lifted off the page at half again its size */
-#hv{position:fixed;inset:0;z-index:5;pointer-events:none;
- -webkit-backdrop-filter:brightness(1) blur(0);backdrop-filter:brightness(1) blur(0);transition:backdrop-filter .5s ease,-webkit-backdrop-filter .5s ease}
-#hv.on{pointer-events:auto;-webkit-backdrop-filter:brightness(.26) blur(4px);backdrop-filter:brightness(.26) blur(4px)}
+#hv{position:fixed;inset:0;z-index:5;pointer-events:none;background:rgba(0,0,0,0);
+ -webkit-backdrop-filter:brightness(1) blur(0);backdrop-filter:brightness(1) blur(0);transition:background .5s ease,backdrop-filter .5s ease,-webkit-backdrop-filter .5s ease}
+#hv.on{pointer-events:auto;background:rgba(0,0,0,.66);-webkit-backdrop-filter:brightness(.26) blur(4px);backdrop-filter:brightness(.26) blur(4px)}
 #hv{touch-action:none}#hv .sp{position:absolute;left:0;top:0;width:434px;height:314px;display:flex;transform-origin:50% 50%;
  opacity:0;filter:blur(6px);transition:opacity .45s ease,filter .5s ease,transform .6s cubic-bezier(.2,.9,.25,1)}
 #hv.on .sp{opacity:1;filter:blur(0)}
