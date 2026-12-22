@@ -33,7 +33,9 @@ iframe.on{opacity:1;pointer-events:auto}
 <script>{
 const M=Math,sc=document.getElementById('sc'),pl=document.getElementById('pl');
 /* the books, each with its own width, height and thickness */
-const B=Object.keys(BOOKS).map(n=>[n,BOOKS[n].size]);
+/* ?set=dossier stands one set on the plank; without it, the books that belong to no set */
+const SET=new URLSearchParams(location.search).get('set');
+const B=Object.keys(BOOKS).filter(n=>(BOOKS[n].set||null)===SET).map(n=>[n,BOOKS[n].size]);
 const skin=n=>`url(shelf-skin-${n}.webp)`;
 const els=B.map(([n])=>{const e=document.createElement('div');e.className='bk';e.dataset.b=n;e.style.setProperty('--s',skin(n));
  e.innerHTML='<i class="bc"></i><i class="bt"></i><i class="tp"></i><i class="ed"></i><i class="sp"></i><i class="fr"></i>';sc.appendChild(e);return e});
