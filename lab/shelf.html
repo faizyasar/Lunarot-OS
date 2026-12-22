@@ -5,7 +5,8 @@
 <style>
 *{margin:0;box-sizing:border-box}
 html,body{height:100%;background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-#sc{position:fixed;inset:0;perspective:1600px}
+#sc{position:fixed;inset:0;perspective:1600px;transform-style:preserve-3d}
+#pw{position:fixed;inset:0;pointer-events:none}
 /* one book: the reader's own box, 44 x 64 x 10 map units at --p px each, wearing a skin map of 108 x 74 */
 .bk{--p:5px;position:absolute;left:0;top:0;width:220px;height:320px;margin:-160px 0 0 -110px;transform-style:preserve-3d;cursor:pointer;will-change:transform}
 .bk i{position:absolute;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--s) calc(var(--u)*var(--p)*-1) calc(var(--v)*var(--p)*-1)/calc(108*var(--p)) calc(74*var(--p))}
@@ -24,7 +25,7 @@ iframe.on{opacity:1;pointer-events:auto}
 </style></head>
 <body>
 <script src="books.js"></script>
-<div id="sc"><div id="pl"></div></div>
+<div id="pw"><div id="pl"></div></div><div id="sc"></div>
 <script>{
 const M=Math,sc=document.getElementById('sc'),pl=document.getElementById('pl');
 /* the books, each with its own width, height and thickness */
