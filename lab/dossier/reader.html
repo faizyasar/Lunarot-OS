@@ -63,7 +63,11 @@ label input{display:none}
 /* the hologram: the spread's own text lifted off the page at half again its size */
 #hv{position:fixed;inset:0;z-index:5;pointer-events:none;background:rgba(0,0,0,0);
  -webkit-backdrop-filter:brightness(1) blur(0);backdrop-filter:brightness(1) blur(0);transition:background .5s ease,backdrop-filter .5s ease,-webkit-backdrop-filter .5s ease}
-#hv.on{pointer-events:auto;background:rgba(0,0,0,.66);-webkit-backdrop-filter:brightness(.26) blur(4px);backdrop-filter:brightness(.26) blur(4px)}
+#hv.on{pointer-events:auto}
+/* lifted, the text stands over the book; the book itself blurs and sinks back, the room around it is left alone */
+#b{transition:filter .5s ease}html.holo #b{filter:blur(5px) brightness(.55)}
+/* the lifted text carries its own soft shade, just behind the words, so it reads on any room */
+#hv .sp::before{content:'';position:absolute;inset:-14px -18px;background:rgba(8,8,8,.8);filter:blur(16px);border-radius:28px}
 #hv{touch-action:none}#hv .sp{position:absolute;left:0;top:0;width:434px;height:314px;display:flex;transform-origin:50% 50%;
  opacity:0;filter:blur(6px);transition:opacity .45s ease,filter .5s ease,transform .6s cubic-bezier(.2,.9,.25,1)}
 #hv.on .sp{opacity:1;filter:blur(0)}
@@ -130,6 +134,7 @@ label input{display:none}
 #zm{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:4px;align-items:center;opacity:0;transition:opacity .4s;
  font:11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;color:rgba(239,237,232,.7);user-select:none}
 #hv.on #zm{opacity:1}
+#zm::before{content:'';position:absolute;inset:-6px -14px;z-index:-1;background:rgba(8,8,8,.75);filter:blur(10px);border-radius:20px}
 #zm i,#zm b{font-style:normal;font-weight:400;cursor:pointer;padding:10px 12px;text-shadow:0 0 4px #000,0 0 10px #000,0 0 18px #000}
 #zm{z-index:2}
 #zm i{font-size:16px}
@@ -262,12 +267,12 @@ const draw=(anim=true)=>{el5.classList.remove('on');sp.style.transition=anim?'':
 const zoomAt=(ns,fx,fy,anim)=>{ns=M.min(hi(),M.max(lo(),ns));cx=fx+(cx-fx)*ns/sc;cy=fy+(cy-fy)*ns/sc;sc=ns;draw(anim)};
 const home=anim=>{anchor();sc=rest;cx=gx;cy=gy;draw(anim)};
 const zoomed=()=>sc>rest*1.04;
-const put=()=>{el5.classList.remove('on');if(!on())return;hv.classList.remove('on');anchor();sc=base;cx=gx;cy=gy;draw()};
+const put=()=>{el5.classList.remove('on');if(!on())return;hv.classList.remove('on');document.documentElement.classList.remove('holo');anchor();sc=base;cx=gx;cy=gy;draw()};
 window.__mv=put;
 /* lift the resting spread's text off its page */
 const show=()=>{const st=__book.state();if(!st.open||st.k<0||st.k>=S.length)return;
  fr.innerHTML=gh.innerHTML=S[st.k];anchor();sc=base;cx=gx;cy=gy;draw(false);sp.getBoundingClientRect();
- requestAnimationFrame(()=>{hv.classList.add('on');home(true)})};
+ requestAnimationFrame(()=>{hv.classList.add('on');document.documentElement.classList.add('holo');home(true)})};
 /* the book swings back into its reading view first, then the text comes up off the page */
 const lift=()=>{const st=__book.state();if(!st.open||st.busy||st.k<0||st.k>=S.length)return false;
  __book.fix(show)||show();return true};
