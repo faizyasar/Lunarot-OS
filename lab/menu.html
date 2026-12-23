@@ -30,6 +30,11 @@ html.alone body{background:#080808}
 .it b{font-weight:500;font-size:21px;letter-spacing:.02em;transition:font-size .42s cubic-bezier(.2,.8,.2,1)}
 .it u{text-decoration:none;display:block;font:11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;opacity:0;transition:opacity .3s;margin-top:3px}
 .it.on i{transform:scale(1.3)}
+/* rooms with a 3D object get the object itself, small, turning like a save icon */
+.it i.m{display:block;position:relative;width:62px;height:62px;margin:-9px;overflow:hidden}
+.it i.m s{position:absolute;left:0;top:0;width:2400%;height:100%;background:0 0/100% 100% no-repeat;animation:turn 5s steps(24) infinite;animation-play-state:paused}
+.cat.on .it.on i.m s{animation-play-state:running}
+@keyframes turn{to{transform:translateX(-100%)}}
 .it.on b{font-size:26px}
 .it.on u{opacity:.55}
 /* a selection breathes, so the eye can find it without a box round it */
@@ -73,6 +78,9 @@ const G={
  swatch:'<rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7"/>',
  key:'<circle cx="8" cy="12" r="4"/><path d="M12 12h8.5M17.5 12v3M20.5 12v2.5"/>'
 };
+/* turntable strips, 24 frames each, rendered from the rooms themselves */
+const SP={'tarot.draw':'tarot','tarot.index':'tarot','dossier.md':'dossier','golem.index':'golem','pachinko.index':'pachinko','music.index':'music'};
+const ic=(f,g)=>SP[f]?`<i class="m"><s style="background-image:url(menu-${SP[f]}.webp)"></s></i>`:`<i>${sv(g)}</i>`;
 const sv=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${G[n]}</svg>`;
 const X=document.getElementById('x'),FR=parent!==window;
 if(!FR)document.documentElement.classList.add('alone');
@@ -81,7 +89,7 @@ let C=0,I=M.map(()=>0),busy=false;
 try{const s=JSON.parse(localStorage.getItem('lnrt.menu')||'null');if(s&&s.I&&s.I.length===M.length){C=s.C;I=s.I}}catch(e){}
 const save=()=>{try{localStorage.setItem('lnrt.menu',JSON.stringify({C,I}))}catch(e){}};
 const cats=M.map((c,ci)=>{const e=document.createElement('div');e.className='cat';
- e.innerHTML=`<div class="ic">${sv(c.ic)}</div><div class="nm">${c.nm}</div>`+c.it.map(([f,n,g],ii)=>`<div class="it" role="menuitem" data-i="${ii}"><i>${sv(g)}</i><div><b>${n}</b><u>/${c.k}/${f}</u></div></div>`).join('');
+ e.innerHTML=`<div class="ic">${sv(c.ic)}</div><div class="nm">${c.nm}</div>`+c.it.map(([f,n,g],ii)=>`<div class="it" role="menuitem" data-i="${ii}">${ic(f,g)}<div><b>${n}</b><u>/${c.k}/${f}</u></div></div>`).join('');
  X.appendChild(e);
  e.querySelectorAll('.it').forEach(it=>it.addEventListener('click',ev=>{ev.stopPropagation();const ii=+it.dataset.i;if(ci!==C)return;if(ii===I[C])open();else{I[C]=ii;draw()}}));
  e.querySelector('.ic').addEventListener('click',ev=>{ev.stopPropagation();if(ci!==C){C=ci;draw()}});
