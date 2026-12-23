@@ -145,7 +145,7 @@ html.day #hv .fr,html.day #zm{filter:invert(1) hue-rotate(180deg)}html.day #hv .
 const BKEY=BOOKS[new URLSearchParams(location.search).get('b')]?new URLSearchParams(location.search).get('b'):Object.keys(BOOKS)[0],BOOK=BOOKS[BKEY], SHELF=parent!==window;
 if(SHELF){const st=document.createElement('style');st.textContent='label{display:none}';document.head.appendChild(st)}
 </script></head>
-<body><script>document.body.style.cssText=`--s:url(${BOOK.skin});--pl:url(${BOOK.pl})`</script><div id="b" role="button" tabindex="0" aria-label="A book. Tap to open or close, drag to turn, pinch to zoom."><i></i><i class="k e"></i><i class="k t"></i><i class="k o"></i><i class="k e"></i><i class="k t"></i><i class="k o"></i><div id="g"><u id="r"><u></u></u></div><b id="c"><em></em><em></em><em class="x"></em><em class="y"></em><em class="z"></em></b></div>
+<body><script>document.body.style.cssText=`--s:url(${BOOK.skin});`+(BOOK.pd?'':`;--pl:url(${BOOK.pl})`)</script><div id="b" role="button" tabindex="0" aria-label="A book. Tap to open or close, drag to turn, pinch to zoom."><i></i><i class="k e"></i><i class="k t"></i><i class="k o"></i><i class="k e"></i><i class="k t"></i><i class="k o"></i><div id="g"><u id="r"><u></u></u></div><b id="c"><em></em><em></em><em class="x"></em><em class="y"></em><em class="z"></em></b></div>
 <div id="u"></div><div id="hv"><div class="sp"><div class="bob gh"></div><div class="bob fr"></div></div><div id="el5"></div><div id="zm"><i data-z="-">−</i><b data-z="0">1.5×</b><i data-z="+">+</i></div></div><label>skin<input type="file" accept="image/*" id="f"></label><label style="right:auto;left:14px">pages<input type="file" accept="image/*" id="pf"></label>
 <script>{
 document.documentElement.className='j';
@@ -168,7 +168,7 @@ CM=[1,2,3,4,5,6,7,8,9,10,11,14,12,13,15,16,17,18,19,20],
 LP=BOOK.LP,L0=2*N+2-2*LP,
 /* set text comes as rows of PC spreads, so no image is wider than a phone will draw in 3D */
 PC=BOOK.C||LP,PR=M.ceil(LP/PC),
-pg=(e,n,ox,gr)=>{let k=CM[n]-1;if(n>=L0){let q=n-L0,cx=q%(2*PC),cy=q/(2*PC)|0;e.style.background=`${gr?gr+',':''}var(--pl) ${-(cx*217+ox)}px ${-cy*314}px/${434*PC}px ${314*PR}px no-repeat,#e5e0da`;return}e.style.background=`${gr?gr+',':''}var(--pg,none) ${-((k%5)*217+ox)}px ${-((k/5|0)*314)}px/1085px 1256px no-repeat,${n<3?'#e9e4d8':'#e8dfca'}`},
+pg=(e,n,ox,gr)=>{let k=CM[n]-1;if(n>=L0&&BOOK.pd){e.style.background=`${gr?gr+',':''}url(${BOOK.pd}${n-L0}.webp) ${-ox}px 0/217px 314px no-repeat,#e5e0da`;return}if(n>=L0){let q=n-L0,cx=q%(2*PC),cy=q/(2*PC)|0;e.style.background=`${gr?gr+',':''}var(--pl) ${-(cx*217+ox)}px ${-cy*314}px/${434*PC}px ${314*PR}px no-repeat,#e5e0da`;return}e.style.background=`${gr?gr+',':''}var(--pg,none) ${-((k%5)*217+ox)}px ${-((k/5|0)*314)}px/1085px 1256px no-repeat,${n<3?'#e9e4d8':'#e8dfca'}`},
 _p=F.forEach((e,i)=>{let[a,v,o]=e.children,[c,w]=o.children,g='linear-gradient(90deg,#0004,#0000 24%)';pg(a,2*i+1,0,g);pg(c,2*i+1,107.5);pg(v,2*i+2,108.5,'linear-gradient(270deg,#0004,#0000 24%)');pg(w,2*i+2,0)}),
 _g=pg($('g'),2*N+1,0,'linear-gradient(90deg,#0004,#0000 12%)'),
 /* the book's own size: width and thickness scale together so page turns stay true, height on its own */
@@ -253,8 +253,9 @@ on('wheel',e=>{e.preventDefault();Z=c(Z*M.exp(-e.deltaY*.0015));d()},{passive:!1
 /* the sharp skin follows once it has loaded */
 let own=0,hi=new Image,HI=BOOK.skin;HI&&(hi.onload=()=>own||document.body.style.setProperty('--s',`url(${HI})`),hi.src=HI);
 /* the pages must be inked before the book can open: a tap that comes early waits for them */
-let po=0,pi=new Image,Q=new URLSearchParams(location.search),ready=()=>{if(pr)return;pr=1;SHELF&&parent.postMessage({lnrtShelf:'ready'},'*');if(Q.get('open')){RTO=M.max(0,M.min(LP-1,+Q.get('k')||0));pq=1}pq&&toggle()};pi.src='pages.webp';let pj=new Image;pj.src=BOOK.pl;
+let po=0,pi=new Image,Q=new URLSearchParams(location.search),ready=()=>{if(pr)return;pr=1;SHELF&&parent.postMessage({lnrtShelf:'ready'},'*');if(Q.get('open')){RTO=M.max(0,M.min(LP-1,+Q.get('k')||0));pq=1}pq&&toggle()};pi.src='pages.webp';let pj=new Image;pj.src=BOOK.pd?BOOK.pd+'0.webp':BOOK.pl;
 Promise.all([pi.decode().then(()=>po||document.body.style.setProperty('--pg','url(pages.webp)')).catch(()=>0),pj.decode().catch(()=>0),hi.decode?hi.decode().catch(()=>0):0]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(ready)));
+BOOK.pd&&setTimeout(()=>{for(let q=1;q<(BOOK.PN||2*LP);q++)new Image().src=BOOK.pd+q+'.webp'},1200);
 $('pf').onchange=e=>{let f=e.target.files[0];f&&(po=1)&&document.body.style.setProperty('--pg',`url(${URL.createObjectURL(f)})`)};
 /* wear your own skin: any image in the map's 108:74 shape */
 $('f').onchange=e=>{let f=e.target.files[0];f&&(own=1)&&document.body.style.setProperty('--s',`url(${URL.createObjectURL(f)})`)};
