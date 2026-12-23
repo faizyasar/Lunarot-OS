@@ -4,6 +4,9 @@
 
 # ✦ 2026
 
+## 23/12 · build 0.28
+*   `[lunarot-os:9b717fc]` perf(dossier): the shelf flight is lighter: three afterimages, no bottom faces, the reader is not painted until the book lands
+
 ## 22/12 · build 0.27
 *   `[lunarot-os:e39d136]` fix(rooms): the golem, the pachinko cartridge and the tarot deck stand on the room itself, nothing behind them
 *   `[lunarot-os:b688927]` perf(dossier): the shelf loads less than half what it did, and nothing inside the books until one is opened
