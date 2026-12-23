@@ -4,7 +4,8 @@
 
 # ✦ 2026
 
-## 23/12 · build 0.29
+## 23/12 · build 0.30
+*   `[lunarot-os:eb37803]` fix(dossier): a book in hand opens again: the reader is painted while it flies, and says it is ready even where a hidden frame gets no animation frames
 *   `[lunarot-os:d728b0c]` perf(dossier): each volume's pages are single files now, so a book holds a megabyte or two in memory instead of 26
 *   `[lunarot-os:9b717fc]` perf(dossier): the shelf flight is lighter: three afterimages, no bottom faces, the reader is not painted until the book lands
 
