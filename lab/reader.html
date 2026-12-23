@@ -254,7 +254,7 @@ on('wheel',e=>{e.preventDefault();Z=c(Z*M.exp(-e.deltaY*.0015));d()},{passive:!1
 let own=0,hi=new Image,HI=BOOK.skin;HI&&(hi.onload=()=>own||document.body.style.setProperty('--s',`url(${HI})`),hi.src=HI);
 /* the pages must be inked before the book can open: a tap that comes early waits for them */
 let po=0,pi=new Image,Q=new URLSearchParams(location.search),ready=()=>{if(pr)return;pr=1;SHELF&&parent.postMessage({lnrtShelf:'ready'},'*');if(Q.get('open')){RTO=M.max(0,M.min(LP-1,+Q.get('k')||0));pq=1}pq&&toggle()};pi.src='pages.webp';let pj=new Image;pj.src=BOOK.pd?BOOK.pd+'0.webp':BOOK.pl;
-Promise.all([pi.decode().then(()=>po||document.body.style.setProperty('--pg','url(pages.webp)')).catch(()=>0),pj.decode().catch(()=>0),hi.decode?hi.decode().catch(()=>0):0]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(ready)));
+Promise.all([pi.decode().then(()=>po||document.body.style.setProperty('--pg','url(pages.webp)')).catch(()=>0),pj.decode().catch(()=>0),hi.decode?hi.decode().catch(()=>0):0]).then(()=>{requestAnimationFrame(()=>requestAnimationFrame(ready));setTimeout(ready,120)});
 BOOK.pd&&setTimeout(()=>{for(let q=1;q<(BOOK.PN||2*LP);q++)new Image().src=BOOK.pd+q+'.webp'},1200);
 $('pf').onchange=e=>{let f=e.target.files[0];f&&(po=1)&&document.body.style.setProperty('--pg',`url(${URL.createObjectURL(f)})`)};
 /* wear your own skin: any image in the map's 108:74 shape */
