@@ -4,7 +4,7 @@
 
 # ✦ 2026
 
-## 24/12 · build 0.31
+## 24/12 · build 0.28
 *   `[lunarot-os:99b0046]` feat(dossier): a book turned about for a look drifts back to where it rests after three seconds
 *   `[lunarot-os:0835b94]` fix(dossier): putting lifted text back no longer flashes the wrong page and jumps: the blur sits over the book instead of on it
 *   `[lunarot-os:4221a00]` fix(dossier): a tap on lifted text puts it back down instead of turning the page
