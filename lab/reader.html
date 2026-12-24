@@ -261,20 +261,41 @@ $('pf').onchange=e=>{let f=e.target.files[0];f&&(po=1)&&document.body.style.setP
 /* wear your own skin: any image in the map's 108:74 shape */
 $('f').onchange=e=>{let f=e.target.files[0];f&&(own=1)&&document.body.style.setProperty('--s',`url(${URL.createObjectURL(f)})`)};
 window.__book={turn,toggle,goto,fix,inB,view:(x,y)=>{X=x;Y=y;d()},state:()=>({open,busy,k:A.reduce((m,a,i)=>a<-90?i:m,0)-(N-LP)})};
-/* the pages before the title are not meant to be read: on them a bindrune draws itself over the book, Isa the halt, Naudiz the constraint and Algiz turned over, the warning; when it is whole the book slams itself shut */
-{let t0=0,R=M.random,still=matchMedia('(prefers-reduced-motion:reduce)').matches,
+/* the pages before the title are not meant to be read: a seal writes itself over the spread, rings of script round the forbidding bindrune
+   (Isa the halt, Naudiz the constraint, Algiz turned over, the warning), lines of it crawling out across the pages; whole, the book shuts and the seal draws itself in */
+{let t0=0,still=matchMedia('(prefers-reduced-motion:reduce)').matches,
+ /* the seal's script: small staves with a branch or two, made the same way every time */
+ sd=7,rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,
+ glyph=(a,r,h)=>{let x=100+r*M.cos(a),y=100+r*M.sin(a),c=M.cos(a+M.PI/2),s_=M.sin(a+M.PI/2),ux=M.cos(a),uy=M.sin(a),P=(u,v)=>`${(x+ux*u+c*v).toFixed(2)} ${(y+uy*u+s_*v).toFixed(2)}`,
+  d=`M${P(-h,0)}L${P(h,0)}`,n=1+(rnd()*2|0);for(let i=0;i<n;i++){let u=(rnd()*2-1)*h*.7,sg=rnd()<.5?-1:1,w=h*(.45+rnd()*.4);d+=`M${P(u,0)}L${P(u+sg*w*.6,sg*w*(rnd()<.5?1:-1))}`}return d},
+ ring=(r,n,h)=>[...Array(n)].map((_,i)=>glyph(i/n*2*M.PI,r,h)).join(''),
+ /* the crawl: lines leave the outer ring and turn at right angles as they go, like script run off the edge of the seal */
+ crawl=()=>[...Array(12)].map((_,i)=>{let a=i/12*2*M.PI+.13,r=96,x=100+r*M.cos(a),y=100+r*M.sin(a),d=`M${x.toFixed(1)} ${y.toFixed(1)}`,h=a;for(let j=0;j<4;j++){let l=14+rnd()*22;x+=l*M.cos(h);y+=l*M.sin(h);d+=`L${x.toFixed(1)} ${y.toFixed(1)}`;h+=(rnd()<.5?1:-1)*M.PI/2*(j%2?1:.5)}return d}).join(''),
  rn=document.createElement('div');rn.setAttribute('aria-hidden','true');
- rn.style.cssText='position:fixed;left:50%;top:50%;width:min(50vw,40vh);aspect-ratio:5/7;transform:translate(-50%,-50%);pointer-events:none;z-index:9;opacity:0;color:#000;filter:drop-shadow(0 0 2px #efede8) drop-shadow(0 0 7px rgba(239,237,232,.55));transition:opacity .4s ease';
- rn.innerHTML='<svg viewBox="0 0 100 140" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square">'+['M50 8V132','M28 46L72 82','M50 98L22 132M50 98L78 132'].map(d=>`<path d="${d}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`).join('')+'</svg>';
- document.body.appendChild(rn);let ps=[...rn.querySelectorAll('path')];
+ rn.style.cssText='position:fixed;left:50%;top:50%;width:min(96vw,86vh);aspect-ratio:1;transform:translate(-50%,-50%) perspective(900px) rotateX(22deg);pointer-events:none;z-index:9;opacity:0;color:#000;filter:drop-shadow(0 0 1.5px #efede8) drop-shadow(0 0 6px rgba(239,237,232,.45))';
+ const L=(d,w,c='')=>`<path class="${c}" d="${d}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" stroke-width="${w}"/>`,
+  C=(r,w)=>L(`M${100+r} 100A${r} ${r} 0 1 1 ${100-r} 100A${r} ${r} 0 1 1 ${100+r} 100`,w);
+ rn.innerHTML=`<svg viewBox="-40 -40 280 280" width="100%" height="100%" fill="none" stroke="currentColor" stroke-linecap="square">
+  <g class="cw">${C(94,1.6)}${C(88,.8)}${L(ring(81,28,4.2),.9)}${C(74,.8)}</g>
+  <g class="ccw">${C(62,1.2)}${L(ring(55,16,3.6),.9)}${C(48,1.2)}${[0,1,2,3,4,5,6,7].map(i=>{let a=i/8*2*M.PI,x1=100+48*M.cos(a),y1=100+48*M.sin(a),x2=100+62*M.cos(a),y2=100+62*M.sin(a);return L(`M${x1} ${y1}L${x2} ${y2}`,1)}).join('')}</g>
+  ${L(crawl(),.9,'cr')}
+  <g>${L('M100 70V130',3.2)}${L('M86 89L114 111',3.2)}${L('M100 115L82 130M100 115L118 130',3.2)}</g></svg>`;
+ document.body.appendChild(rn);
+ let ps=[...rn.querySelectorAll('path')],gs=[...rn.querySelectorAll('g.cw,g.ccw')],sty=document.createElement('style');
+ sty.textContent='@keyframes sl-cw{to{transform:rotate(360deg)}}@keyframes sl-ccw{to{transform:rotate(-360deg)}}';document.head.appendChild(sty);
+ gs.forEach(g=>{g.style.transformOrigin='100px 100px';g.style.transformBox='view-box'});
  /* the view is taken from the reader: it glides square to the spread and holds there until the book is shut or left */
- const lock=()=>{b.dataset.lock=1;cancelAnimationFrame(r);vx=vy=0;let x0=X,y0=(Y%360+540)%360-180,s0=performance.now(),g=()=>{let e=M.min(1,(performance.now()-s0)/450),q=1-(1-e)**3;X=x0+(-24-x0)*q;Y=y0+(0-y0)*q;d();e<1&&b.dataset.lock&&requestAnimationFrame(g)};requestAnimationFrame(g)};
- const draw=()=>{rn.style.transition='opacity .4s ease';rn.style.opacity=1;ps.forEach(p=>{p.style.transition='stroke-dashoffset 3s cubic-bezier(.5,0,.5,1)';p.style.strokeDashoffset=0});lock()},
-  wipe=()=>{delete b.dataset.lock;rn.style.opacity=0;ps.forEach(p=>{p.style.transition='none';p.style.strokeDashoffset=1})},
-  /* the shut: the rune flares and goes as the cover lands */
-  seal=()=>{delete b.dataset.lock;dust(40);rn.style.transition='opacity .7s ease-in';rn.style.opacity=0;setTimeout(()=>ps.forEach(p=>{p.style.transition='none';p.style.strokeDashoffset=1}),750)};
+ const lock=()=>{b.dataset.lock=1;cancelAnimationFrame(r);vx=vy=0;let x0=X,y0=(Y%360+540)%360-180,s0=performance.now(),g=()=>{let e=M.min(1,(performance.now()-s0)/450),q=1-(1-e)**3;X=x0+(-24-x0)*q;Y=y0+(0-y0)*q;d();e<1&&b.dataset.lock&&requestAnimationFrame(g)};requestAnimationFrame(g)},
+  spin=on=>gs.forEach(g=>g.style.animation=on&&!still?`sl-${g.classList.contains('cw')?'cw':'ccw'} ${g.classList.contains('cw')?14:9}s linear infinite`:''),
+  /* everything is written at once across the three seconds */
+  draw=()=>{rn.style.transition='opacity .35s ease';rn.style.opacity=1;rn.style.transform='translate(-50%,-50%) perspective(900px) rotateX(22deg)';spin(1);
+   ps.forEach(p=>{p.style.transition='stroke-dashoffset 3s cubic-bezier(.5,0,.5,1)';p.style.strokeDashoffset=0});lock()},
+  reset=()=>{spin(0);ps.forEach(p=>{p.style.transition='none';p.style.strokeDashoffset=1})},
+  wipe=()=>{delete b.dataset.lock;rn.style.opacity=0;setTimeout(reset,360)},
+  /* the shut: the seal turns once more and draws itself in to the cover, and is gone */
+  seal=()=>{delete b.dataset.lock;dust(40);rn.style.transition='transform .6s cubic-bezier(.6,0,.9,.4),opacity .6s ease-in';rn.style.transform='translate(-50%,-50%) perspective(900px) rotateX(22deg) rotate(120deg) scale(.08)';rn.style.opacity=0;setTimeout(reset,650)};
  setInterval(()=>{let k=A.reduce((m,a,i)=>a<-90?i:m,0)-(N-LP);
-  if(open&&!busy&&k<0){if(!t0){t0=performance.now();draw()}if(performance.now()-t0>3000){t0=0;toggle();setTimeout(seal,13*fr)}}
+  if(open&&!busy&&k<0){if(!t0){t0=performance.now();draw()}if(performance.now()-t0>3000){t0=0;toggle();setTimeout(seal,9*fr)}}
   else if(!(open&&k<0)&&t0){t0=0;wipe()}},100)}
 onresize=d;d()}</script><script>{
 const S=BOOK.S||[],hv=document.getElementById('hv'),sp=hv.firstChild,[gh,fr]=sp.children,g=document.getElementById('g'),zm=document.getElementById('zm'),M=Math;
