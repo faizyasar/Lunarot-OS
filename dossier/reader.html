@@ -261,45 +261,47 @@ $('pf').onchange=e=>{let f=e.target.files[0];f&&(po=1)&&document.body.style.setP
 /* wear your own skin: any image in the map's 108:74 shape */
 $('f').onchange=e=>{let f=e.target.files[0];f&&(own=1)&&document.body.style.setProperty('--s',`url(${URL.createObjectURL(f)})`)};
 window.__book={turn,toggle,goto,fix,inB,view:(x,y)=>{X=x;Y=y;d()},state:()=>({open,busy,k:A.reduce((m,a,i)=>a<-90?i:m,0)-(N-LP)})};
-/* the pages before the title are not meant to be read: a seal writes itself onto the open spread, rings of script round the forbidding bindrune
-   (Isa the halt, Naudiz the constraint, Algiz turned over, the warning); whole, it draws itself in and the book shuts */
-{let t0=0,still=matchMedia('(prefers-reduced-motion:reduce)').matches,
- /* the seal's script: small staves with a branch or two, made the same way every time */
- sd=7,rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,
- glyph=(a,r,h)=>{let x=100+r*M.cos(a),y=100+r*M.sin(a),c=M.cos(a+M.PI/2),s_=M.sin(a+M.PI/2),ux=M.cos(a),uy=M.sin(a),P=(u,v)=>`${(x+ux*u+c*v).toFixed(2)} ${(y+uy*u+s_*v).toFixed(2)}`,
-  d=`M${P(-h,0)}L${P(h,0)}`,n=1+(rnd()*2|0);for(let i=0;i<n;i++){let u=(rnd()*2-1)*h*.7,sg=rnd()<.5?-1:1,w=h*(.45+rnd()*.4);d+=`M${P(u,0)}L${P(u+sg*w*.6,sg*w*(rnd()<.5?1:-1))}`}return d},
- ring=(r,n,h)=>[...Array(n)].map((_,i)=>glyph(i/n*2*M.PI,r,h)).join(''),
- L=(d,w)=>`<path d="${d}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" stroke-width="${w}"/>`,
- C=(r,w)=>L(`M${100+r} 100A${r} ${r} 0 1 1 ${100-r} 100A${r} ${r} 0 1 1 ${100+r} 100`,w),
- SV=`<svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-linecap="square" style="position:absolute;top:10px;width:300px;height:300px;overflow:visible">
-  <g class="sl"><g class="cw">${C(94,1.6)}${C(88,.8)}${L(ring(81,28,4.2),.9)}${C(74,.8)}</g>
-  <g class="ccw">${C(62,1.2)}${L(ring(55,16,3.6),.9)}${C(48,1.2)}${[0,1,2,3,4,5,6,7].map(i=>{let a=i/8*2*M.PI;return L(`M${100+48*M.cos(a)} ${100+48*M.sin(a)}L${100+62*M.cos(a)} ${100+62*M.sin(a)}`,1)}).join('')}</g>
-  <g>${L('M100 70V130',3.2)}${L('M86 89L114 111',3.2)}${L('M100 115L82 130M100 115L118 130',3.2)}</g></g></svg>`,
- /* the seal lies on the paper: one half on each page, so it bends with the spread and turns with the book */
- half=x=>{let e=document.createElement('div');e.setAttribute('aria-hidden','true');e.style.cssText=`position:absolute;left:0;top:0;width:220px;height:320px;overflow:hidden;pointer-events:none;display:none;transform-origin:0 50%;color:#000;backface-visibility:hidden;-webkit-backface-visibility:hidden;filter:drop-shadow(0 0 1px #efede8)`;e.innerHTML=GH.map(()=>SV).join('');[...e.children].forEach((v,i)=>{v.style.left=x+'px';v.style.opacity=GH[i][1];v.dataset.g=i});b.appendChild(e);return e},
- GH=[[0,1],[.22,.4],[.45,.22],[.7,.1]],lag=el=>GH[+el.closest('svg').dataset.g][0],
- HR=half(-150),HL=half(70),HS=[HL,HR],
- ps=[...b.querySelectorAll('div>svg path')].filter(p=>HS.some(h=>h.contains(p))),
- gs=HS.flatMap(h=>[...h.querySelectorAll('g.cw,g.ccw,g.sl')]),raf=0;
- {let sty=document.createElement('style');sty.textContent='@keyframes sl-cw{to{transform:rotate(360deg)}}@keyframes sl-ccw{to{transform:rotate(-360deg)}}';document.head.appendChild(sty)}
- gs.forEach(g=>{g.style.transformOrigin='100px 100px';g.style.transformBox='view-box'});
- /* each frame the halves sit just above the top sheet of their side */
- const place=()=>{let sv=24*M.max(0,M.min(1,o));HR.style.transform=hg(0)+`translateZ(${24-sv+.9}px)`;HL.style.transform=hg(1)+`translate3d(-220px,0,${-26+sv+.9}px)`;raf=requestAnimationFrame(place)},
+/* the pages before the title are not meant to be read: the site's eyes open on the spread. asleep, they wake and glance about,
+   find the reader and hold, then the frenzy, and they shut with the book */
+{let t0=0,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ /* the eyes as the home screen draws them: 104 x 24 characters, almond lids, glyph rings round the pupil */
+ const EW=104,EH=24,EJ=30,EK=74,EX=12,ER=22,EL=5.2,
+ eyes=(pr,cz,lx,ly,t)=>{let be=lx*4.2,we=ly*1.8;if(cz){be+=M.sin(t*.1)*2.5;we+=M.cos(t*.12)*1.3}
+  const bb=EL*pr,W=cz?["⍼","☠","☣","✖","✥","╬","█","0","1"]:["◈","◇","✦","·"],ie=cz?(M.random()>.5?"⛧":"✖"):"◉",h=cz?1.7:1.3,w=cz?4.2:3.6;let out="";
+  for(let G=0;G<EH;G++){let B="";for(let le=0;le<EW;le++){const re=M.abs(le-EJ)<=ER/2,me=M.abs(le-EK)<=ER/2;
+   if(re||me){const Se=re?EJ:EK,c=M.cos((le-Se)/(ER/2)*M.PI/2),ve=bb*c,Ve=G-EX;
+    if(M.abs(Ve)<=ve){if(pr<.12&&!cz)B+="-";else{const Q=M.hypot((le-Se-be)*.75,G-EX-we);if(Q<h)B+=ie;else if(Q<w)B+=W[M.floor((Q-h)*1.5)%W.length];else{const ee=(G*11+le*3)%(cz?8:17);B+=ee===0?(cz?"✖":"·"):ee===1?(cz?"⍼":"°"):" "}}}
+    else if(M.abs(M.abs(Ve)-ve)<.65)B+=Ve<0?"⎴":"⎵";
+    else{const C=(G*7+le*13)%233;B+=C===4?(cz?"☠":"+"):C===12&&G%4===0?"·":" "}}
+   else{const Se=(G*7+le*13)%233;B+=Se===4&&G%3===0?"·":Se===99&&le%12===0?(cz?"⍼":"+"):cz&&Se===33?(M.random()>.5?"1":"0"):" "}}
+   out+=B+"\n"}return out},
+ /* how it plays: three and a quarter seconds, the last fifth of it frenzy; five afterimages, each six frames behind */
+ T=3250,CZ=.22,GN=5,LG=6,
+ /* the eyes lie on the paper: one half on each page, so they bend with the spread and turn with the book; the page darkens under them */
+ half=x=>{let e=document.createElement('div');e.setAttribute('aria-hidden','true');e.style.cssText='position:absolute;left:0;top:0;width:220px;height:320px;overflow:hidden;pointer-events:none;display:none;transform-origin:0 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden';
+  e.innerHTML=`<div style="position:absolute;left:${x}px;top:0;width:440px;height:320px"><i style="position:absolute;inset:0;background:radial-gradient(ellipse 75% 70% at 50% 45%,#000 30%,#000c 60%,#0006);opacity:0"></i>${[...Array(GN+1)].map((_,i)=>`<pre style="position:absolute;left:50%;top:45%;margin:0;transform:translate(-50%,-50%);font:700 9.9px/1 'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;white-space:pre;color:#efede8;text-shadow:0 0 4px rgba(239,237,232,.6);opacity:${i?(.42*(1-i/(GN+1))).toFixed(2):1}"></pre>`).reverse().join('')}</div>`;b.appendChild(e);return e},
+ HR=half(-220),HL=half(0),HS=[HL,HR];let raf=0,hist=[],last=0,gx=0,gy=0,sx=0,sy=0,nx=0;
+ /* each frame the halves sit just above the top sheet of their side, and the eyes take their next frame */
+ const frame=now=>{const e=(now-t0)/T,ph=e<.15?0:e<.45?1:e<1-CZ?2:e<1?3:4;let pr=ph==0?0:ph==1?M.min(1,(e-.15)/.3)**.7:1,cz=false;
+  if(ph==1&&now>nx){gx=M.random()*2-1;gy=M.random()*2-1;nx=now+250+M.random()*350}else if(ph>=2){gx=gy=0}
+  sx+=(gx-sx)*(ph==1?.45:.2);sy+=(gy-sy)*(ph==1?.45:.2);
+  if(ph==3&&!still){cz=true;pr=.35+.65*M.sin(now*.08)*(M.random()>.5?1:.2)}if(ph==4)pr=M.max(0,1-(e-1)*6);
+  hist.unshift(eyes(M.max(0,pr),cz,sx,sy,now));hist.length=GN*LG+1;
+  const dk=(ph==0?e/.15*.25:ph<3?.25+.65*M.min(1,(e-.15)/.3):ph==3?.95:M.max(0,.9-(e-1)*4)).toFixed(3);
+  HS.forEach(h=>{const w=h.firstChild,pp=w.querySelectorAll('pre');w.firstChild.style.opacity=dk;
+   pp.forEach((p,i)=>{const g=GN-i;p.textContent=hist[M.min(g*LG,hist.length-1)]||'';p.style.transform=cz&&!g?`translate(calc(-50% + ${(M.random()-.5)*8}px),calc(-50% + ${(M.random()-.5)*8}px))`:'translate(-50%,-50%)'})})},
+ place=()=>{let sv=24*M.max(0,M.min(1,o)),now=performance.now();HR.style.transform=hg(0)+`translateZ(${24-sv+.9}px)`;HL.style.transform=hg(1)+`translate3d(-220px,0,${-26+sv+.9}px)`;
+  if(t0>0&&now-last>=1000/30){last=now;frame(now)}raf=requestAnimationFrame(place)},
   /* the view is taken from the reader: it glides square to the spread and holds there until the book is shut or left */
   lock=()=>{b.dataset.lock=1;cancelAnimationFrame(r);vx=vy=0;let x0=X,y0=(Y%360+540)%360-180,s0=performance.now(),g=()=>{let e=M.min(1,(performance.now()-s0)/450),q=1-(1-e)**3;X=x0+(-24-x0)*q;Y=y0+(0-y0)*q;d();e<1&&b.dataset.lock&&requestAnimationFrame(g)};requestAnimationFrame(g)},
-  spin=on=>gs.forEach(g=>{let c=g.classList;g.style.animation=on&&!still&&!c.contains('sl')?`sl-${c.contains('cw')?'cw':'ccw'} ${c.contains('cw')?14:9}s linear ${lag(g)}s infinite`:''}),
   show=v=>HS.forEach(h=>{h.style.display=v?'':'none'}),
-  /* everything is written at once across the three seconds */
-  draw=()=>{show(1);gs.forEach(g=>{if(g.classList.contains('sl')){g.style.transition='none';g.style.transform=''}});HS.forEach(h=>{h.style.transition='opacity .3s';h.style.opacity=1});spin(1);cancelAnimationFrame(raf);place();
-   ps.forEach(p=>{p.style.transition='none';p.style.strokeDashoffset=1});HR.getBoundingClientRect();ps.forEach(p=>getComputedStyle(p).strokeDashoffset);
-   requestAnimationFrame(()=>requestAnimationFrame(()=>ps.forEach(p=>{p.style.transition=`stroke-dashoffset 3s cubic-bezier(.5,0,.5,1) ${lag(p)}s`;p.style.strokeDashoffset=0})));lock()},
-  reset=()=>{cancelAnimationFrame(raf);raf=0;show(0);spin(0);ps.forEach(p=>{p.style.transition='none';p.style.strokeDashoffset=1})},
+  wake=()=>{hist=[];sx=sy=gx=gy=0;nx=0;last=0;show(1);HS.forEach(h=>{h.style.transition='opacity .3s';h.style.opacity=1});cancelAnimationFrame(raf);place();lock()},
+  reset=()=>{cancelAnimationFrame(raf);raf=0;show(0);HS.forEach(h=>h.querySelectorAll('pre').forEach(p=>p.textContent=''))},
   wipe=()=>{delete b.dataset.lock;HS.forEach(h=>h.style.opacity=0);setTimeout(reset,320)},
-  /* whole: the seal turns and draws itself in to the fold, then the book shuts on it */
-  seal=()=>{gs.forEach(g=>{if(g.classList.contains('sl')){g.style.transition=`transform .45s cubic-bezier(.6,0,.9,.4) ${lag(g)*.4}s`;g.style.transform='rotate(120deg) scale(.04)'}});
-   setTimeout(()=>{reset();delete b.dataset.lock;toggle();setTimeout(()=>dust(40),13*fr)},460+GH[3][0]*400)};
+  /* the time is up: the eyes slam shut and the book with them */
+  shut=()=>setTimeout(()=>{reset();delete b.dataset.lock;toggle();setTimeout(()=>dust(40),13*fr)},180);
  setInterval(()=>{let k=A.reduce((m,a,i)=>a<-90?i:m,0)-(N-LP);
-  if(open&&!busy&&k<0){if(!t0){t0=performance.now();draw()}if(t0>0&&performance.now()-t0>3000){t0=-1;seal()}}
+  if(open&&!busy&&k<0){if(!t0){t0=performance.now();wake()}if(t0>0&&performance.now()-t0>T){t0=-1;shut()}}
   else if(t0>0&&!(open&&k<0)){t0=0;wipe()}else if(t0<0&&!open)t0=0},100)}
 onresize=d;d()}</script><script>{
 const S=BOOK.S||[],hv=document.getElementById('hv'),sp=hv.firstChild,[gh,fr]=sp.children,g=document.getElementById('g'),zm=document.getElementById('zm'),M=Math;
