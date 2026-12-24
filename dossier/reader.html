@@ -168,7 +168,7 @@ CM=[1,2,3,4,5,6,7,8,9,10,11,14,12,13,15,16,17,18,19,20],
 LP=BOOK.LP,L0=2*N+2-2*LP,
 /* set text comes as rows of PC spreads, so no image is wider than a phone will draw in 3D */
 PC=BOOK.C||LP,PR=M.ceil(LP/PC),
-pg=(e,n,ox,gr)=>{let k=CM[n]-1;if(n<L0&&BOOK.pd){e.style.background=`${gr?gr+',':''}repeating-linear-gradient(45deg,#0000 0 5px,#0000000d 5px 6px),#e9e4d8`;return}if(n>=L0&&BOOK.pd){e.style.background=`${gr?gr+',':''}url(${BOOK.pd}${n-L0}.webp) ${-ox}px 0/217px 314px no-repeat,#e5e0da`;return}if(n>=L0){let q=n-L0,cx=q%(2*PC),cy=q/(2*PC)|0;e.style.background=`${gr?gr+',':''}var(--pl) ${-(cx*217+ox)}px ${-cy*314}px/${434*PC}px ${314*PR}px no-repeat,#e5e0da`;return}e.style.background=`${gr?gr+',':''}var(--pg,none) ${-((k%5)*217+ox)}px ${-((k/5|0)*314)}px/1085px 1256px no-repeat,${n<3?'#e9e4d8':'#e8dfca'}`},
+pg=(e,n,ox,gr)=>{let k=CM[n]-1;if(n>=L0&&BOOK.pd){e.style.background=`${gr?gr+',':''}url(${BOOK.pd}${n-L0}.webp) ${-ox}px 0/217px 314px no-repeat,#e5e0da`;return}if(n>=L0){let q=n-L0,cx=q%(2*PC),cy=q/(2*PC)|0;e.style.background=`${gr?gr+',':''}var(--pl) ${-(cx*217+ox)}px ${-cy*314}px/${434*PC}px ${314*PR}px no-repeat,#e5e0da`;return}e.style.background=`${gr?gr+',':''}var(--pg,none) ${-((k%5)*217+ox)}px ${-((k/5|0)*314)}px/1085px 1256px no-repeat,${n<3?'#e9e4d8':'#e8dfca'}`},
 _p=F.forEach((e,i)=>{let[a,v,o]=e.children,[c,w]=o.children,g='linear-gradient(90deg,#0004,#0000 24%)';pg(a,2*i+1,0,g);pg(c,2*i+1,107.5);pg(v,2*i+2,108.5,'linear-gradient(270deg,#0004,#0000 24%)');pg(w,2*i+2,0)}),
 _g=pg($('g'),2*N+1,0,'linear-gradient(90deg,#0004,#0000 12%)'),
 /* the book's own size: width and thickness scale together so page turns stay true, height on its own */
