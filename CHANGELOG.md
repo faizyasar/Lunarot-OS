@@ -4,7 +4,8 @@
 
 # ✦ 2026
 
-## 24/12 · build 0.47
+## 24/12 · build 0.48
+*   `[lunarot-os:135e445]` feat(dossier): the eyes open half a second sooner, waking at once
 *   `[lunarot-os:d35e872]` feat(dossier): the eyes' afterimages trail a second longer, two seconds back
 *   `[lunarot-os:5d55746]` feat(dossier): the book slams shut while the eyes are still fading, not after
 *   `[lunarot-os:ad687e2]` feat(dossier): the site's eyes replace the seal on the mock pages: they wake, find you, frenzy, and shut with the book
