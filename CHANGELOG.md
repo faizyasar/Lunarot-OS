@@ -4,7 +4,8 @@
 
 # ✦ 2026
 
-## 24/12 · build 0.32
+## 24/12 · build 0.33
+*   `[lunarot-os:69f4410]` fix(dossier): books open in the middle again: the leaves fill the whole block, so the two halves lie level in a V, and the blank leaves before the text are plain paper
 *   `[lunarot-os:822f02f]` fix(dossier): a book opened from a turned pose swings home on one smooth curve, and its headbands are brown thread instead of a black and white tooth
 *   `[lunarot-os:3f226e0]` feat(dossier): each volume is bound with a geomantic figure, tooled on the front board and at the head of the spine
 
