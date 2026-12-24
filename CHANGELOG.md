@@ -4,7 +4,8 @@
 
 # ✦ 2026
 
-## 24/12 · build 0.43
+## 24/12 · build 0.44
+*   `[lunarot-os:1a8fe17]` feat(dossier): the seal trails three afterimages, each a beat behind and fainter, as it writes, turns and draws in
 *   `[lunarot-os:245b04c]` fix(dossier): the seal is written stroke by stroke over the three seconds instead of appearing whole
 *   `[lunarot-os:d07a9a7]` feat(dossier): the seal is written on the spread itself, one half on each page, without the crawling lines
 *   `[lunarot-os:a86d323]` feat(dossier): the forbidding rune is a seal now: rings of script turning round it, lines of it crawling out over the pages, all written at once; when the book shuts the seal draws itself in
