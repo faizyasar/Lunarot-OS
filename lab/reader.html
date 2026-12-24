@@ -290,7 +290,8 @@ window.__book={turn,toggle,goto,fix,inB,view:(x,y)=>{X=x;Y=y;d()},state:()=>({op
   show=v=>HS.forEach(h=>{h.style.display=v?'':'none'}),
   /* everything is written at once across the three seconds */
   draw=()=>{show(1);gs.forEach(g=>{if(g.classList.contains('sl')){g.style.transition='none';g.style.transform=''}});HS.forEach(h=>{h.style.transition='opacity .3s';h.style.opacity=1});spin(1);cancelAnimationFrame(raf);place();
-   requestAnimationFrame(()=>ps.forEach(p=>{p.style.transition='stroke-dashoffset 3s cubic-bezier(.5,0,.5,1)';p.style.strokeDashoffset=0}));lock()},
+   ps.forEach(p=>{p.style.transition='none';p.style.strokeDashoffset=1});HR.getBoundingClientRect();ps.forEach(p=>getComputedStyle(p).strokeDashoffset);
+   requestAnimationFrame(()=>requestAnimationFrame(()=>ps.forEach(p=>{p.style.transition='stroke-dashoffset 3s cubic-bezier(.5,0,.5,1)';p.style.strokeDashoffset=0})));lock()},
   reset=()=>{cancelAnimationFrame(raf);raf=0;show(0);spin(0);ps.forEach(p=>{p.style.transition='none';p.style.strokeDashoffset=1})},
   wipe=()=>{delete b.dataset.lock;HS.forEach(h=>h.style.opacity=0);setTimeout(reset,320)},
   /* whole: the seal turns and draws itself in to the fold, then the book shuts on it */
