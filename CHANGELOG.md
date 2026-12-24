@@ -4,7 +4,8 @@
 
 # ✦ 2026
 
-## 24/12 · build 0.34
+## 24/12 · build 0.35
+*   `[lunarot-os:4a17764]` fix(dossier): the leaves before each volume's text carry the mock pages again
 *   `[lunarot-os:120776e]` fix(dossier): a book reads as a few hundred pages: it opens to two even halves that stay even as you turn, only the sheet in hand moves
 *   `[lunarot-os:69f4410]` fix(dossier): books open in the middle again: the leaves fill the whole block, so the two halves lie level in a V, and the blank leaves before the text are plain paper
 *   `[lunarot-os:822f02f]` fix(dossier): a book opened from a turned pose swings home on one smooth curve, and its headbands are brown thread instead of a black and white tooth
