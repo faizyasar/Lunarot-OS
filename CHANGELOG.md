@@ -4,7 +4,8 @@
 
 # ✦ 2026
 
-## 24/12 · build 0.29
+## 24/12 · build 0.30
+*   `[lunarot-os:0835b94]` fix(dossier): putting lifted text back no longer flashes the wrong page and jumps: the blur sits over the book instead of on it
 *   `[lunarot-os:4221a00]` fix(dossier): a tap on lifted text puts it back down instead of turning the page
 *   `[lunarot-os:643d3df]` feat(dossier): while the eyes are open the pages cannot be turned: a pull lifts the page against them and they drag it back down
 *   `[lunarot-os:135e445]` feat(dossier): the eyes open half a second sooner, waking at once
