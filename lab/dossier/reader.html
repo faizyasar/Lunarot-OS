@@ -243,7 +243,7 @@ turn=fw=>{if(busy)return;if(!open||LP<2)return toggle();let t=A.reduce((m,a,i)=>
 LX=0,mv=l=>{LX=l;b.style.left=l+'px'},ext=()=>{let a=C.getBoundingClientRect(),q=$('g').getBoundingClientRect(),l=M.min(a.left,q.left),rr=M.max(a.right,q.right);return[rr-l,(l+rr)/2]},fitZ=(tx,ty)=>{if(!open||innerHeight<=innerWidth)return[1,0];let sx=X,sy=Y,sz=Z,sl=LX;X=tx;Y=ty;for(let i=0;i<4;i++){d();let[w,c]=ext();Z*=innerWidth/w;mv(LX+innerWidth/2-c)}let z=Z,l=LX;X=sx;Y=sy;Z=sz;mv(sl);d();return[z,l]},fix=(cb,zo)=>{let tx=open?-24:-14,ty=open?0:-32,x0=X,y0=(Y%360+540)%360-180,z0=Z;if(zo){tx=x0;ty=y0}Y=y0;let[tz,tl]=fitZ(tx,ty),l0=LX;if(M.abs(tx-x0)<.5&&M.abs(ty-y0)<.5&&M.abs(z0-tz)<.005&&M.abs(l0-tl)<.5)return false;cancelAnimationFrame(r);vx=vy=0;let t0=performance.now(),hold=!zo;hold&&(busy=1);let st=()=>{let k=M.min(1,(performance.now()-t0)/420),e=1-(1-k)**3;Z=z0+(tz-z0)*e;mv(l0+(tl-l0)*e);if(!zo){X=x0+(tx-x0)*e;Y=y0+(ty-y0)*e}d();if(k<1)requestAnimationFrame(st);else{hold&&(busy=0);cb&&cb()}};requestAnimationFrame(st);return true},inB=(x,y)=>{let a=C.getBoundingClientRect(),q=$('g').getBoundingClientRect(),l=M.min(a.left,q.left),rr=M.max(a.right,q.right),t=M.min(a.top,q.top),bb=M.max(a.bottom,q.bottom);return x>=l-12&&x<=rr+12&&y>=t-12&&y<=bb+12},tap=(x,y)=>{if(!inB(x,y))return;if(!open||busy||LP<2)return toggle();if(window.__holo&&__holo())return;turn(x>$('g').getBoundingClientRect().left)},
 on=(n,f,x)=>document.body.addEventListener(n,f,x),D=()=>{let[a,b]=[...P.values()];return M.hypot(a.x-b.x,a.y-b.y)};
 on('pointerdown',e=>{if(e.target.closest('label'))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY,t:e.timeStamp,x0:e.clientX,y0:e.clientY,t0:e.timeStamp});if(!busy)cancelAnimationFrame(r);vx=vy=0;if(P.size>1){p0=D();z0=Z}});
-on('pointermove',e=>{let p=P.get(e.pointerId);if(!p)return;let x=e.clientX-p.x,y=e.clientY-p.y,s=M.max(1,e.timeStamp-p.t);p.x=e.clientX;p.y=e.clientY;p.t=e.timeStamp;if(P.size>1)Z=c(z0*D()/p0);else if(!busy){Y+=x*.45;X=k(X-y*.45);vy=(vy+x*.45/s)/2;vx=(vx-y*.45/s)/2}d()});
+on('pointermove',e=>{let p=P.get(e.pointerId);if(!p)return;let x=e.clientX-p.x,y=e.clientY-p.y,s=M.max(1,e.timeStamp-p.t);p.x=e.clientX;p.y=e.clientY;p.t=e.timeStamp;if(P.size>1)Z=c(z0*D()/p0);else if(!busy&&!b.dataset.lock){Y+=x*.45;X=k(X-y*.45);vy=(vy+x*.45/s)/2;vx=(vx-y*.45/s)/2}d()});
 let u=e=>{let p=P.get(e.pointerId);if(!p)return;let n=P.size;P.delete(e.pointerId);
  if(n==1&&e.type=='pointerup'&&M.hypot(e.clientX-p.x0,e.clientY-p.y0)<8&&e.timeStamp-p.t0<350){tap(e.clientX,e.clientY);return}
  if(P.size)vx=vy=0;else if(!busy&&M.abs(vx)+M.abs(vy)>.02){l=0;r=requestAnimationFrame(g)}};
@@ -267,13 +267,14 @@ window.__book={turn,toggle,goto,fix,inB,view:(x,y)=>{X=x;Y=y;d()},state:()=>({op
  rn.style.cssText='position:fixed;left:50%;top:50%;width:min(50vw,40vh);aspect-ratio:5/7;transform:translate(-50%,-50%);pointer-events:none;z-index:9;opacity:0;color:#000;filter:drop-shadow(0 0 2px #efede8) drop-shadow(0 0 7px rgba(239,237,232,.55));transition:opacity .4s ease';
  rn.innerHTML='<svg viewBox="0 0 100 140" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square">'+['M50 8V132','M28 46L72 82','M50 98L22 132M50 98L78 132'].map(d=>`<path d="${d}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`).join('')+'</svg>';
  document.body.appendChild(rn);let ps=[...rn.querySelectorAll('path')];
- /* each stroke takes its third of the three seconds, cut in order */
- const draw=()=>{rn.style.transition='opacity .4s ease';rn.style.opacity=1;ps.forEach((p,i)=>{p.style.transition=`stroke-dashoffset 1s cubic-bezier(.6,0,.4,1) ${i}s`;p.style.strokeDashoffset=0})},
-  wipe=()=>{rn.style.opacity=0;ps.forEach(p=>{p.style.transition='none';p.style.strokeDashoffset=1})},
+ /* the view is taken from the reader: it glides square to the spread and holds there until the book is shut or left */
+ const lock=()=>{b.dataset.lock=1;cancelAnimationFrame(r);vx=vy=0;let x0=X,y0=(Y%360+540)%360-180,s0=performance.now(),g=()=>{let e=M.min(1,(performance.now()-s0)/450),q=1-(1-e)**3;X=x0+(-24-x0)*q;Y=y0+(0-y0)*q;d();e<1&&b.dataset.lock&&requestAnimationFrame(g)};requestAnimationFrame(g)};
+ const draw=()=>{rn.style.transition='opacity .4s ease';rn.style.opacity=1;ps.forEach(p=>{p.style.transition='stroke-dashoffset 3s cubic-bezier(.5,0,.5,1)';p.style.strokeDashoffset=0});lock()},
+  wipe=()=>{delete b.dataset.lock;rn.style.opacity=0;ps.forEach(p=>{p.style.transition='none';p.style.strokeDashoffset=1})},
   /* the shut: the rune flares and goes as the cover lands */
-  seal=()=>{dust(40);rn.style.transition='opacity .7s ease-in';rn.style.opacity=0;setTimeout(()=>ps.forEach(p=>{p.style.transition='none';p.style.strokeDashoffset=1}),750)};
+  seal=()=>{delete b.dataset.lock;dust(40);rn.style.transition='opacity .7s ease-in';rn.style.opacity=0;setTimeout(()=>ps.forEach(p=>{p.style.transition='none';p.style.strokeDashoffset=1}),750)};
  setInterval(()=>{let k=A.reduce((m,a,i)=>a<-90?i:m,0)-(N-LP);
-  if(open&&!busy&&k<0&&!P.size){if(!t0){t0=performance.now();draw()}if(performance.now()-t0>3000){t0=0;toggle();setTimeout(seal,13*fr)}}
+  if(open&&!busy&&k<0){if(!t0){t0=performance.now();draw()}if(performance.now()-t0>3000){t0=0;toggle();setTimeout(seal,13*fr)}}
   else if(!(open&&k<0)&&t0){t0=0;wipe()}},100)}
 onresize=d;d()}</script><script>{
 const S=BOOK.S||[],hv=document.getElementById('hv'),sp=hv.firstChild,[gh,fr]=sp.children,g=document.getElementById('g'),zm=document.getElementById('zm'),M=Math;
