@@ -4,7 +4,8 @@
 
 # ✦ 2026
 
-## 24/12 · build 0.31
+## 24/12 · build 0.32
+*   `[lunarot-os:822f02f]` fix(dossier): a book opened from a turned pose swings home on one smooth curve, and its headbands are brown thread instead of a black and white tooth
 *   `[lunarot-os:3f226e0]` feat(dossier): each volume is bound with a geomantic figure, tooled on the front board and at the head of the spine
 
 ## 23/12 · build 0.30
