@@ -151,7 +151,7 @@ if(SHELF){const st=document.createElement('style');st.textContent='label{display
 document.documentElement.className='j';
 let $=x=>document.getElementById(x),b=$('b'),C=$('c'),M=Math,N=BOOK.N||9,
 F=[...Array(N)].map(()=>{let e=document.createElement('b');e.className='f';e.innerHTML='<em></em><em></em><b><em></em><em></em></b>';b.insertBefore(e,C);return e}),
-A=F.map(()=>0),dir=1,K=[...b.querySelectorAll('.k')],B=25/N,
+A=F.map(()=>0),dir=1,K=[...b.querySelectorAll('.k')],B=48/N,
 mk=(c,st)=>{let e=document.createElement('i');e.className='k '+c;e.style.cssText=st||'';b.insertBefore(e,$('g'));return e},
 /* the rounded spine is a few facets on an arc from board to board; back board edges and headbands are faces too */
 SP=[...Array(5)].map(()=>mk('s')),BE=[mk('',"--u:107.5;--v:10;filter:brightness(.7)"),mk('',"--u:64;--v:10;filter:brightness(.8)"),mk('',"--u:64;--v:73.5;filter:brightness(.6)")],HB=[...Array(4)].map(()=>mk('hb')),
@@ -168,7 +168,7 @@ CM=[1,2,3,4,5,6,7,8,9,10,11,14,12,13,15,16,17,18,19,20],
 LP=BOOK.LP,L0=2*N+2-2*LP,
 /* set text comes as rows of PC spreads, so no image is wider than a phone will draw in 3D */
 PC=BOOK.C||LP,PR=M.ceil(LP/PC),
-pg=(e,n,ox,gr)=>{let k=CM[n]-1;if(n>=L0&&BOOK.pd){e.style.background=`${gr?gr+',':''}url(${BOOK.pd}${n-L0}.webp) ${-ox}px 0/217px 314px no-repeat,#e5e0da`;return}if(n>=L0){let q=n-L0,cx=q%(2*PC),cy=q/(2*PC)|0;e.style.background=`${gr?gr+',':''}var(--pl) ${-(cx*217+ox)}px ${-cy*314}px/${434*PC}px ${314*PR}px no-repeat,#e5e0da`;return}e.style.background=`${gr?gr+',':''}var(--pg,none) ${-((k%5)*217+ox)}px ${-((k/5|0)*314)}px/1085px 1256px no-repeat,${n<3?'#e9e4d8':'#e8dfca'}`},
+pg=(e,n,ox,gr)=>{let k=CM[n]-1;if(n<L0&&BOOK.pd){e.style.background=`${gr?gr+',':''}repeating-linear-gradient(45deg,#0000 0 5px,#0000000d 5px 6px),#e9e4d8`;return}if(n>=L0&&BOOK.pd){e.style.background=`${gr?gr+',':''}url(${BOOK.pd}${n-L0}.webp) ${-ox}px 0/217px 314px no-repeat,#e5e0da`;return}if(n>=L0){let q=n-L0,cx=q%(2*PC),cy=q/(2*PC)|0;e.style.background=`${gr?gr+',':''}var(--pl) ${-(cx*217+ox)}px ${-cy*314}px/${434*PC}px ${314*PR}px no-repeat,#e5e0da`;return}e.style.background=`${gr?gr+',':''}var(--pg,none) ${-((k%5)*217+ox)}px ${-((k/5|0)*314)}px/1085px 1256px no-repeat,${n<3?'#e9e4d8':'#e8dfca'}`},
 _p=F.forEach((e,i)=>{let[a,v,o]=e.children,[c,w]=o.children,g='linear-gradient(90deg,#0004,#0000 24%)';pg(a,2*i+1,0,g);pg(c,2*i+1,107.5);pg(v,2*i+2,108.5,'linear-gradient(270deg,#0004,#0000 24%)');pg(w,2*i+2,0)}),
 _g=pg($('g'),2*N+1,0,'linear-gradient(90deg,#0004,#0000 12%)'),
 /* the book's own size: width and thickness scale together so page turns stay true, height on its own */
@@ -179,10 +179,10 @@ fit=()=>{let c=M.min(innerWidth/320,innerHeight/440,1.6),w=M.min(innerWidth/520,
 V=0,hg=t=>`translateZ(-25px)rotateY(${V*(2*t-1)}deg)translateZ(25px)`,
 d=()=>{V=10*M.max(0,M.min(1,o));b.style.transform=`scale(${Z*fit()})rotateX(${X}deg)rotateY(${Y}deg)translateX(${o*110}px)scale(${1+(1-sq)/2},${sq})scale3d(${BK},${BY},${BZ})`;let shut=!busy&&!open&&cv==0,CT=hg(-cv/180)+`translateZ(${25-50*(-cv/180)}px)rotateY(${cv}deg)`;C.style.transform=CT;C.children[1].style.display=cv>-170?'':'none';
  /* how much of the half block has gone over, in leaves */
- let n=mg?mt+1:A.reduce((s,a)=>s-a/180,0),rt=24-B*n,lt=-26+B*n,R=rt+25,Lt=(lt+25)*Math.max(0,Math.min(1,(-cv-170)/10)),w=220,h=320,[e1,t1,o1,e2,t2,o2]=K,r0=hg(0),l1=hg(1),q=3;b.firstChild.style.transform=r0+'translate3d(220px,0,-27.5px)rotateY(180deg)';$('g').style.transform=r0+'translateZ(-1.2px)';
+ let n=mg?mt+1:A.reduce((s,a)=>s-a/180,0),rt=24-B*n,lt=-26+B*n,R=rt+25,Lt=(lt+25)*Math.max(0,Math.min(1,(-cv-170)/10)),w=220,h=320,[e1,t1,o1,e2,t2,o2]=K,r0=hg(0),l1=hg(1),q=3;b.firstChild.style.transform=r0+'translate3d(220px,0,-27.5px)rotateY(180deg)';$('g').style.transform=r0+`translateZ(${23.8-N*B}px)`;
  face(e1,R,h-2*q,r0+`translate3d(${w-q}px,${q}px,${rt}px)rotateY(90deg)`);face(t1,w-q,R,r0+`translate3d(0,${q}px,-25px)rotateX(90deg)`);face(o1,w-q,R,r0+`translate3d(0,${h-q}px,${rt}px)rotateX(-90deg)`);
  /* shutting, the left half goes over as one block riding the cover: its faces live in the cover's own frame */
- if(mg){let S=24;face(e2,S,h-2*q,CT+`translate3d(${w-q}px,${q}px,0)rotateY(90deg)`);face(t2,w-q,S,CT+`translate3d(0,${q}px,${-S}px)rotateX(90deg)`);face(o2,w-q,S,CT+`translate3d(0,${h-q}px,0)rotateX(-90deg)`);
+ if(mg){let S=B*(mt+1);face(e2,S,h-2*q,CT+`translate3d(${w-q}px,${q}px,0)rotateY(90deg)`);face(t2,w-q,S,CT+`translate3d(0,${q}px,${-S}px)rotateX(90deg)`);face(o2,w-q,S,CT+`translate3d(0,${h-q}px,0)rotateX(-90deg)`);
   face(HB[2],3,S,CT+`translate3d(0,${q-1}px,${-S}px)rotateX(90deg)`);face(HB[3],3,S,CT+`translate3d(0,${h-q+1}px,0)rotateX(-90deg)`)}else{
  face(e2,Lt,h-2*q,l1+`translate3d(${q-w}px,${q}px,-25px)rotateY(-90deg)`);face(t2,w-q,Lt,l1+`translate3d(${q-w}px,${q}px,-25px)rotateX(90deg)`);face(o2,w-q,Lt,l1+`translate3d(${q-w}px,${h-q}px,${lt}px)rotateX(-90deg)`)}
  face(PD,w,h,r0+'translate3d(0,0,-25px)');let[b1,b2,b3]=BE;face(b1,2.5,h,r0+`translate3d(${w}px,0,-25px)rotateY(90deg)`);face(b2,w,2.5,r0+'translate3d(0,0,-27.5px)rotateX(90deg)');face(b3,w,2.5,r0+`translate3d(0,${h}px,-25px)rotateX(-90deg)`);
@@ -260,7 +260,7 @@ BOOK.pd&&setTimeout(()=>{for(let q=1;q<(BOOK.PN||2*LP);q++)new Image().src=BOOK.
 $('pf').onchange=e=>{let f=e.target.files[0];f&&(po=1)&&document.body.style.setProperty('--pg',`url(${URL.createObjectURL(f)})`)};
 /* wear your own skin: any image in the map's 108:74 shape */
 $('f').onchange=e=>{let f=e.target.files[0];f&&(own=1)&&document.body.style.setProperty('--s',`url(${URL.createObjectURL(f)})`)};
-window.__book={turn,toggle,goto,fix,inB,state:()=>({open,busy,k:A.reduce((m,a,i)=>a<-90?i:m,0)-(N-LP)})};onresize=d;d()}</script><script>{
+window.__book={turn,toggle,goto,fix,inB,view:(x,y)=>{X=x;Y=y;d()},state:()=>({open,busy,k:A.reduce((m,a,i)=>a<-90?i:m,0)-(N-LP)})};onresize=d;d()}</script><script>{
 const S=BOOK.S||[],hv=document.getElementById('hv'),sp=hv.firstChild,[gh,fr]=sp.children,g=document.getElementById('g'),zm=document.getElementById('zm'),M=Math;
 const on=()=>hv.classList.contains('on');
 /* links open in a new tab; a hard word shows what it means, next to it */
