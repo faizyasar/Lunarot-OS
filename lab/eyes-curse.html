@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="color-scheme" content="dark"><style>:root{color-scheme:dark}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>eyes curse</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{min-height:100%;background:#080808;color:#efede8;font:15px 'Cormorant Garamond',Georgia,serif;user-select:none;-webkit-user-select:none}
+/* the spread the eyes open on: two of the mock pages, the fold down the middle */
+#sp{position:relative;width:min(92vw,640px);aspect-ratio:434/314;margin:24px auto 0;background:url(pages.webp) 33.33% 33.33%/250% 400% no-repeat;box-shadow:0 18px 50px #000;overflow:hidden}
+#sp::after{content:'';position:absolute;inset:0 calc(50% - 14px);background:linear-gradient(90deg,#0000,#0003 45%,#0005 50%,#0003 55%,#0000)}
+#sp.plain{background:repeating-linear-gradient(45deg,#0000 0 5px,#0000000d 5px 6px),#e9e4d8}
+/* the site's own eyes, in ink on the paper; the afterimages are the same eyes a few frames ago */
+#dk{position:absolute;inset:0;background:radial-gradient(ellipse 75% 70% at 50% 45%,#000 30%,#000c 60%,#0006);opacity:0;pointer-events:none}
+#ey{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%)}
+#ey pre{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font:var(--fs,6px)/1 'JetBrains Mono',ui-monospace,monospace;white-space:pre;pointer-events:none}
+#sp.ink #ey pre{color:#000;font-weight:700;text-shadow:0 0 2px #efede8,0 0 4px #efede8}
+#sp:not(.ink) #ey pre{color:#efede8;text-shadow:0 0 4px rgba(239,237,232,.6)}
+#sp:not(.ink) #ey pre:last-child{filter:blur(.4px)}
+#ct{width:min(92vw,640px);margin:22px auto 40px;display:grid;grid-template-columns:auto 1fr auto;gap:10px 14px;align-items:center}
+#ct label{opacity:.6;letter-spacing:.04em}
+#ct output{font:12px ui-monospace,Menlo,monospace;opacity:.6;min-width:4ch;text-align:right}
+input[type=range]{width:100%;accent-color:#efede8}
+.row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.row b{font-weight:500;opacity:.6;margin-right:4px}
+.row a{cursor:pointer;opacity:.45;border-bottom:1px solid #0000}
+.row a.on{opacity:1;border-bottom-color:#efede8}
+#go{grid-column:1/-1;justify-self:center;font:500 20px 'Cormorant Garamond',serif;letter-spacing:.08em;cursor:pointer;opacity:.9;margin-top:6px}
+#go:hover{opacity:1;text-shadow:0 0 12px rgba(239,237,232,.4)}
+#ph{text-align:center;margin-top:14px;opacity:.6;font:12px ui-monospace,Menlo,monospace;letter-spacing:.1em;min-height:1.4em}
+</style></head>
+<body>
+<div id="sp"><i id="dk"></i><div id="ey"></div></div>
+<div id="ph"></div>
+<div id="ct">
+ <div class="row" id="pp"><b>paper</b><a data-v="mock" class="on">mock page</a><a data-v="plain">blank</a></div>
+ <div class="row" id="mo"><b>the eyes</b><a data-v="dark" class="on">light in the dark</a><a data-v="ink">ink on the paper</a></div>
+ <div class="row" id="lk"><b>they look at</b><a data-v="you" class="on">you</a><a data-v="finger">your finger</a></div>
+ <label>time</label><input id="t" type="range" min="2" max="6" step=".25" value="3"><output></output>
+ <label>frenzy</label><input id="cz" type="range" min="0" max=".5" step=".02" value=".22"><output></output>
+ <label>afterimages</label><input id="n" type="range" min="0" max="5" step="1" value="3"><output></output>
+ <label>trail</label><input id="lg" type="range" min="1" max="8" step="1" value="3"><output></output>
+ <label>size</label><input id="fs" type="range" min=".4" max="1.4" step=".05" value="1"><output></output>
+ <div id="go">open the pages</div>
+</div>
+<script>
+const M=Math,$=id=>document.getElementById(id),V=id=>+$(id).value;
+/* the eyes, as the site draws them: 104 x 24 characters, two almond eyes, a lid that closes to dashes, glyph rings round the pupil.
+   progress is how open the lids are, crazy swaps the glyphs for the frenzied set, (lx,ly) is where they look, -1..1 */
+const v=104,p=24,j=30,H=74,x=12,r=22,L=5.2;
+function eyes(progress,crazy,lx,ly,t){
+ let be=lx*4.2,we=ly*1.8;if(crazy){be+=M.sin(t*.1)*2.5;we+=M.cos(t*.12)*1.3}
+ const b=L*progress,W=crazy?["⍼","☠","☣","✖","✥","╬","█","0","1"]:["◈","◇","✦","·"],ie=crazy?(M.random()>.5?"⛧":"✖"):"◉",h=crazy?1.7:1.3,w=crazy?4.2:3.6;let out="";
+ for(let G=0;G<p;G++){let B="";for(let le=0;le<v;le++){const re=M.abs(le-j)<=r/2,me=M.abs(le-H)<=r/2;
+  if(re||me){const Se=re?j:H,X=(le-Se)/(r/2),c=M.cos(X*M.PI/2),ve=b*c,Ve=G-x;
+   if(M.abs(Ve)<=ve){if(progress<.12&&!crazy)B+="-";else{const Ee=Se+be,C=x+we,Q=M.hypot((le-Ee)*.75,G-C);if(Q<h)B+=ie;else if(Q<w)B+=W[M.floor((Q-h)*1.5)%W.length];else{const ee=(G*11+le*3)%(crazy?8:17);B+=ee===0?(crazy?"✖":"·"):ee===1?(crazy?"⍼":"°"):" "}}}
+   else if(M.abs(M.abs(Ve)-ve)<.65)B+=Ve<0?"⎴":"⎵";
+   else{const C=(G*7+le*13)%233;B+=C===4?(crazy?"☠":"+"):C===12&&G%4===0?"·":" "}}
+  else{const Se=(G*7+le*13)%233;B+=Se===4&&G%3===0?"·":Se===99&&le%12===0?(crazy?"⍼":"+"):crazy&&Se===33?(M.random()>.5?"1":"0"):" "}}
+  out+=B+"\n"}return out}
+/* the curse in four beats, over the time T:
+   asleep, the lids a line of dashes; they open slowly, glancing about; they find you and hold; then frenzy, and they slam shut with the book */
+let raf=0,hist=[],tx=0,ty=0,look='you';
+function run(){
+ cancelAnimationFrame(raf);const T=V('t')*1000,cz=V('cz'),n=V('n'),lg=V('lg'),t0=performance.now(),ey=$('ey');
+ ey.innerHTML=[...Array(n+1)].map((_,i)=>`<pre style="opacity:${i?(.42*(1-i/(n+1))).toFixed(2):1}"></pre>`).join('');ey.style.setProperty('--fs',($('sp').clientWidth/62.4*V('fs')).toFixed(2)+'px');
+ const P=[...ey.children].reverse();hist=[];let gx=0,gy=0,sx=0,sy=0,nx=0,last=0;
+ const tick=now=>{raf=requestAnimationFrame(tick);if(now-last<1000/30)return;last=now;
+  const e=(now-t0)/T,ph=e<.15?0:e<.45?1:e<1-cz?2:e<1?3:4;let prog,crazy=false;
+  if(ph==0)prog=0;else if(ph==1)prog=M.min(1,(e-.15)/.3)**.7;else prog=1;
+  /* glancing: a new place to look every so often, the eye darting there */
+  if(ph==1){if(now>nx){gx=M.random()*2-1;gy=M.random()*2-1;nx=now+250+M.random()*350}}
+  else if(ph>=2){if(look=='you'){gx=0;gy=0}else{gx=tx;gy=ty}}
+  sx+=(gx-sx)*(ph==1?.45:.2);sy+=(gy-sy)*(ph==1?.45:.2);
+  if(ph==3){crazy=true;prog=.35+.65*M.sin(now*.08)*(M.random()>.5?1:.2)}
+  if(ph==4){prog=M.max(0,1-(e-1)*6);crazy=false}
+  const fr=eyes(M.max(0,prog),crazy,sx,sy,now);hist.unshift(fr);hist.length=n*lg+1;
+  P.forEach((pre,i)=>{const k=(P.length-1-i)*lg;pre.textContent=hist[M.min(k,hist.length-1)]||'';pre.style.transform=crazy&&i==P.length-1?`translate(calc(-50% + ${(M.random()-.5)*10}px),calc(-50% + ${(M.random()-.5)*10}px))`:'translate(-50%,-50%)'});
+  $('dk').style.opacity=$('sp').classList.contains('ink')?0:(ph==0?e/.15*.25:ph<3?.25+.65*M.min(1,(e-.15)/.3):ph==3?.95:M.max(0,.9-(e-1)*4)).toFixed(3);
+  $('ph').textContent=['asleep','waking','watching','frenzy','shut'][ph];
+  if(e>1.25){cancelAnimationFrame(raf)}};
+ raf=requestAnimationFrame(tick)}
+/* with "your finger" they follow the pointer over the spread */
+$('sp').addEventListener('pointermove',e=>{const r=$('sp').getBoundingClientRect();tx=((e.clientX-r.left)/r.width-.5)*2;ty=((e.clientY-r.top)/r.height-.5)*2});
+const pick=(row,fn)=>$(row).addEventListener('click',e=>{let a=e.target.closest('a');if(!a)return;$(row).querySelectorAll('a').forEach(x=>x.classList.toggle('on',x===a));fn(a.dataset.v);run()});
+pick('pp',v=>$('sp').classList.toggle('plain',v=='plain'));pick('lk',v=>look=v);pick('mo',v=>$('sp').classList.toggle('ink',v=='ink'));
+document.querySelectorAll('#ct input').forEach(i=>{let o=i.nextElementSibling,u={t:'s',fs:'×',lg:' fr'}[i.id]||'';const sh=()=>o.textContent=i.value+u;sh();i.addEventListener('input',sh);i.addEventListener('change',run)});addEventListener('resize',()=>$('ey').style.setProperty('--fs',($('sp').clientWidth/62.4*V('fs')).toFixed(2)+'px'));
+$('go').onclick=run;$('sp').onclick=run;
+document.fonts.ready.then(run);
+</script>
+</body></html>
