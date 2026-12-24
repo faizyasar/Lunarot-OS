@@ -4,7 +4,8 @@
 
 # ✦ 2026
 
-## 24/12 · build 0.36
+## 24/12 · build 0.37
+*   `[lunarot-os:c6654a2]` feat(dossier): three seconds on the mock pages and the book shuts itself
 *   `[lunarot-os:c5ba8a5]` feat(dossier): turning back from a volume's title page goes on into the mock pages in front of it
 *   `[lunarot-os:4a17764]` fix(dossier): the leaves before each volume's text carry the mock pages again
 *   `[lunarot-os:120776e]` fix(dossier): a book reads as a few hundred pages: it opens to two even halves that stay even as you turn, only the sheet in hand moves
