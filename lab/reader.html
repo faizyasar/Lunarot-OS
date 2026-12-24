@@ -360,7 +360,7 @@ const follow=(h,up=true)=>{const[,b,k]=h.split(':');
  else location.href=`reader.html?b=${encodeURIComponent(b)}&k=${+k}&open=1`+(up?'&lift=1':'')};
 if(new URLSearchParams(location.search).get('lift')){const w=()=>{const s=__book.state();s.open&&!s.busy?setTimeout(lift,200):setTimeout(w,100)};setTimeout(w,400)}
 
-/* hologram gestures: tap turns, double tap zooms, pinch and wheel zoom, drag pans once zoomed,
+/* hologram gestures: tap puts the text back down, double tap zooms, pinch and wheel zoom, drag pans once zoomed,
    swipe left or right turns, swipe down puts the text back, swipe up zooms in */
 const P=new Map;let pinch=null,pan=null,lastTap=null,tapT=0;
 const stop=e=>e.stopPropagation();
@@ -382,7 +382,7 @@ const up=e=>{stop(e);const p=P.get(e.pointerId);if(!p)return;P.delete(e.pointerI
   if(el5.classList.contains('on')){clearTimeout(tapT);lastTap=null;el5.classList.remove('on');return}
   if(lastTap&&e.timeStamp-lastTap.t<300&&M.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<40){clearTimeout(tapT);lastTap=null;
    zoomed()?home(true):zoomAt(rest*2,e.clientX,e.clientY,true);return}
-  lastTap={t:e.timeStamp,x:e.clientX,y:e.clientY};tapT=setTimeout(()=>{lastTap=null;__book.turn(true)},300);return}
+  lastTap={t:e.timeStamp,x:e.clientX,y:e.clientY};tapT=setTimeout(()=>{lastTap=null;put()},300);return}
  if(zoomed())return;
  if(M.abs(dx)>M.abs(dy)&&M.abs(dx)>50)__book.turn(dx<0);
  else if(dy>60)put();
