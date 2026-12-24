@@ -280,9 +280,9 @@ window.__book={turn,toggle,goto,fix,inB,view:(x,y)=>{X=x;Y=y;d()},state:()=>({op
  /* the eyes lie on the paper: one half on each page, so they bend with the spread and turn with the book; the page darkens under them */
  half=x=>{let e=document.createElement('div');e.setAttribute('aria-hidden','true');e.style.cssText='position:absolute;left:0;top:0;width:220px;height:320px;overflow:hidden;pointer-events:none;display:none;transform-origin:0 50%;backface-visibility:hidden;-webkit-backface-visibility:hidden';
   e.innerHTML=`<div style="position:absolute;left:${x}px;top:0;width:440px;height:320px"><i style="position:absolute;inset:0;background:radial-gradient(ellipse 75% 70% at 50% 45%,#000 30%,#000c 60%,#0006);opacity:0"></i>${[...Array(GN+1)].map((_,i)=>`<pre style="position:absolute;left:50%;top:45%;margin:0;transform:translate(-50%,-50%);font:700 9.9px/1 'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;white-space:pre;color:#efede8;text-shadow:0 0 4px rgba(239,237,232,.6);opacity:${i?(.42*(1-i/(GN+1))).toFixed(2):1}"></pre>`).reverse().join('')}</div>`;b.appendChild(e);return e},
- HR=half(-220),HL=half(0),HS=[HL,HR];let raf=0,hist=[],last=0,gx=0,gy=0,sx=0,sy=0,nx=0;
+ HR=half(-220),HL=half(0),HS=[HL,HR];let ts=0,raf=0,hist=[],last=0,gx=0,gy=0,sx=0,sy=0,nx=0;
  /* each frame the halves sit just above the top sheet of their side, and the eyes take their next frame */
- const frame=now=>{const e=(now-t0)/T,ph=e<.15?0:e<.45?1:e<1-CZ?2:e<1?3:4;let pr=ph==0?0:ph==1?M.min(1,(e-.15)/.3)**.7:1,cz=false;
+ const frame=now=>{const e=(now-ts)/T,ph=e<.15?0:e<.45?1:e<1-CZ?2:e<1?3:4;let pr=ph==0?0:ph==1?M.min(1,(e-.15)/.3)**.7:1,cz=false;
   if(ph==1&&now>nx){gx=M.random()*2-1;gy=M.random()*2-1;nx=now+250+M.random()*350}else if(ph>=2){gx=gy=0}
   sx+=(gx-sx)*(ph==1?.45:.2);sy+=(gy-sy)*(ph==1?.45:.2);
   if(ph==3&&!still){cz=true;pr=.35+.65*M.sin(now*.08)*(M.random()>.5?1:.2)}if(ph==4)pr=M.max(0,1-(e-1)*6);
@@ -291,17 +291,18 @@ window.__book={turn,toggle,goto,fix,inB,view:(x,y)=>{X=x;Y=y;d()},state:()=>({op
   HS.forEach(h=>{const w=h.firstChild,pp=w.querySelectorAll('pre');w.firstChild.style.opacity=dk;
    pp.forEach((p,i)=>{const g=GN-i;p.textContent=hist[M.min(g*LG,hist.length-1)]||'';p.style.transform=cz&&!g?`translate(calc(-50% + ${(M.random()-.5)*8}px),calc(-50% + ${(M.random()-.5)*8}px))`:'translate(-50%,-50%)'})})},
  place=()=>{let sv=24*M.max(0,M.min(1,o)),now=performance.now();HR.style.transform=hg(0)+`translateZ(${24-sv+.9}px)`;HL.style.transform=hg(1)+`translate3d(-220px,0,${-26+sv+.9}px)`;
-  if(t0>0&&now-last>=1000/30){last=now;frame(now)}raf=requestAnimationFrame(place)},
+  if(ts&&now-last>=1000/30){last=now;frame(now)}raf=requestAnimationFrame(place)},
   /* the view is taken from the reader: it glides square to the spread and holds there until the book is shut or left */
   lock=()=>{b.dataset.lock=1;cancelAnimationFrame(r);vx=vy=0;let x0=X,y0=(Y%360+540)%360-180,s0=performance.now(),g=()=>{let e=M.min(1,(performance.now()-s0)/450),q=1-(1-e)**3;X=x0+(-24-x0)*q;Y=y0+(0-y0)*q;d();e<1&&b.dataset.lock&&requestAnimationFrame(g)};requestAnimationFrame(g)},
   show=v=>HS.forEach(h=>{h.style.display=v?'':'none'}),
-  wake=()=>{hist=[];sx=sy=gx=gy=0;nx=0;last=0;show(1);HS.forEach(h=>{h.style.transition='opacity .3s';h.style.opacity=1});cancelAnimationFrame(raf);place();lock()},
-  reset=()=>{cancelAnimationFrame(raf);raf=0;show(0);HS.forEach(h=>h.querySelectorAll('pre').forEach(p=>p.textContent=''))},
+  wake=()=>{ts=t0;hist=[];sx=sy=gx=gy=0;nx=0;last=0;show(1);HS.forEach(h=>{h.style.transition='opacity .3s';h.style.opacity=1});cancelAnimationFrame(raf);place();lock()},
+  reset=()=>{ts=0;cancelAnimationFrame(raf);raf=0;HS.forEach(h=>{h.style.transition='none';h.style.opacity=1});show(0);HS.forEach(h=>h.querySelectorAll('pre').forEach(p=>p.textContent=''))},
   wipe=()=>{delete b.dataset.lock;HS.forEach(h=>h.style.opacity=0);setTimeout(reset,320)},
-  /* the time is up: the eyes slam shut and the book with them */
-  shut=()=>setTimeout(()=>{reset();delete b.dataset.lock;toggle();setTimeout(()=>dust(40),13*fr)},180);
+  /* the eyes start to fade as they close, and the book slams shut on them while they go */
+  fade=()=>HS.forEach(h=>{h.style.transition='opacity .45s cubic-bezier(.3,0,.7,1)';h.style.opacity=0}),
+  shut=()=>{delete b.dataset.lock;toggle();setTimeout(()=>dust(40),13*fr);setTimeout(reset,360)};
  setInterval(()=>{let k=A.reduce((m,a,i)=>a<-90?i:m,0)-(N-LP);
-  if(open&&!busy&&k<0){if(!t0){t0=performance.now();wake()}if(t0>0&&performance.now()-t0>T){t0=-1;shut()}}
+  if(open&&!busy&&k<0){if(!t0){t0=performance.now();wake()}if(t0>0&&performance.now()-t0>T-120&&HS[0].style.opacity!='0')fade();if(t0>0&&performance.now()-t0>T){t0=-1;shut()}}
   else if(t0>0&&!(open&&k<0)){t0=0;wipe()}else if(t0<0&&!open)t0=0},100)}
 onresize=d;d()}</script><script>{
 const S=BOOK.S||[],hv=document.getElementById('hv'),sp=hv.firstChild,[gh,fr]=sp.children,g=document.getElementById('g'),zm=document.getElementById('zm'),M=Math;
