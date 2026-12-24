@@ -260,7 +260,10 @@ BOOK.pd&&setTimeout(()=>{for(let q=1;q<(BOOK.PN||2*LP);q++)new Image().src=BOOK.
 $('pf').onchange=e=>{let f=e.target.files[0];f&&(po=1)&&document.body.style.setProperty('--pg',`url(${URL.createObjectURL(f)})`)};
 /* wear your own skin: any image in the map's 108:74 shape */
 $('f').onchange=e=>{let f=e.target.files[0];f&&(own=1)&&document.body.style.setProperty('--s',`url(${URL.createObjectURL(f)})`)};
-window.__book={turn,toggle,goto,fix,inB,view:(x,y)=>{X=x;Y=y;d()},state:()=>({open,busy,k:A.reduce((m,a,i)=>a<-90?i:m,0)-(N-LP)})};onresize=d;d()}</script><script>{
+window.__book={turn,toggle,goto,fix,inB,view:(x,y)=>{X=x;Y=y;d()},state:()=>({open,busy,k:A.reduce((m,a,i)=>a<-90?i:m,0)-(N-LP)})};
+/* the pages before the title are not meant to be read: three seconds on them and the book shuts itself */
+{let t0=0;setInterval(()=>{let k=A.reduce((m,a,i)=>a<-90?i:m,0)-(N-LP);if(open&&!busy&&k<0&&!P.size){t0=t0||performance.now();if(performance.now()-t0>3000){t0=0;toggle()}}else if(!(open&&k<0))t0=0},200)}
+onresize=d;d()}</script><script>{
 const S=BOOK.S||[],hv=document.getElementById('hv'),sp=hv.firstChild,[gh,fr]=sp.children,g=document.getElementById('g'),zm=document.getElementById('zm'),M=Math;
 const on=()=>hv.classList.contains('on');
 /* links open in a new tab; a hard word shows what it means, next to it */
