@@ -4,7 +4,8 @@
 
 # ✦ 2026
 
-## 24/12 · build 0.48
+## 24/12 · build 0.49
+*   `[lunarot-os:643d3df]` feat(dossier): while the eyes are open the pages cannot be turned: a pull lifts the page against them and they drag it back down
 *   `[lunarot-os:135e445]` feat(dossier): the eyes open half a second sooner, waking at once
 *   `[lunarot-os:d35e872]` feat(dossier): the eyes' afterimages trail a second longer, two seconds back
 *   `[lunarot-os:5d55746]` feat(dossier): the book slams shut while the eyes are still fading, not after
