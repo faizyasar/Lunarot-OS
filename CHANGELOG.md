@@ -4,7 +4,8 @@
 
 # ✦ 2026
 
-## 24/12 · build 0.40
+## 24/12 · build 0.41
+*   `[lunarot-os:a86d323]` feat(dossier): the forbidding rune is a seal now: rings of script turning round it, lines of it crawling out over the pages, all written at once; when the book shuts the seal draws itself in
 *   `[lunarot-os:6e9b9e8]` feat(dossier): the forbidding rune draws all its strokes at once, and while it does the view is held square to the spread
 *   `[lunarot-os:89a0c9c]` feat(dossier): on the mock pages a forbidding bindrune draws itself over the book instead of the shaking and flicker; whole, the book shuts and the rune fades
 *   `[lunarot-os:a8ed9b0]` feat(dossier): on the mock pages the book fights: it shakes harder each moment, the room flickers dark and negative, the phone buzzes, and at three seconds it slams shut in a burst of dust
