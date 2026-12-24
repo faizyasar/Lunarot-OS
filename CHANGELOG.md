@@ -4,6 +4,9 @@
 
 # ✦ 2026
 
+## 24/12 · build 0.31
+*   `[lunarot-os:3f226e0]` feat(dossier): each volume is bound with a geomantic figure, tooled on the front board and at the head of the spine
+
 ## 23/12 · build 0.30
 *   `[lunarot-os:eb37803]` fix(dossier): a book in hand opens again: the reader is painted while it flies, and says it is ready even where a hidden frame gets no animation frames
 *   `[lunarot-os:d728b0c]` perf(dossier): each volume's pages are single files now, so a book holds a megabyte or two in memory instead of 26
