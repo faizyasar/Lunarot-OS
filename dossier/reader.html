@@ -35,7 +35,7 @@ html,body{background:transparent}body{height:100vh;background:transparent;displa
 #c em:nth-child(2){--u:64;--v:10;transform:rotateY(180deg);box-shadow:inset 0 0 0 999px #0007}
 #c em:last-child:after{content:'';position:absolute;inset:7px 3px 7px 7px;background:var(--pg,none) -4px -4px/1085px 1256px no-repeat,repeating-linear-gradient(45deg,#0000 0 5px,#0000000d 5px 6px),#e9e4d8;box-shadow:0 0 0 999px #0000}
 /* headbands: stitched ends of the spine, ink and bone */
-#b i.hb{background:repeating-linear-gradient(180deg,#efede8 0 1.6px,#000 1.6px 3.2px)}
+#b i.hb{background:repeating-linear-gradient(180deg,#6b5440 0 1.6px,#2a1d12 1.6px 3.2px)}
 /* the ribbon: lies down the middle page and hangs out of the foot */
 #r,#r u{position:absolute;display:block;width:6px;background:linear-gradient(90deg,#000,#333 50%,#000)}
 #r{left:14px;top:-1px;height:calc(100% + 1px)}
@@ -205,7 +205,7 @@ at=(K,f)=>{if(f<=K[0][0])return K[0][1];for(let n=1;n<K.length;n++)if(f<=K[n][0]
 play=(T,to,done)=>{let t0=performance.now(),x0=X,y0=(Y%360+540)%360-180,end=M.max(...[T.c,T.q,T.o,...T.p].map(K=>K[K.length-1][0]));busy=1;cancelAnimationFrame(r);vx=vy=0;window.__mv&&__mv();
  let step=()=>{let f=(performance.now()-t0)/(1000/24);if(matchMedia('(prefers-reduced-motion:reduce)').matches)f=end;
   cv=at(T.c,f);T.p.forEach((K,i)=>A[i]=at(K,f));sq=at(T.q,f);o=at(T.o,f);
-  let m=M.min(1,M.max(0,open?o:1-o));X=x0+(to[0]-x0)*m;Y=y0+(to[1]-y0)*m;d();
+  let m=T.v?at(T.v,f):M.min(1,M.max(0,open?o:1-o));X=x0+(to[0]-x0)*m;Y=y0+(to[1]-y0)*m;d();
   if(f<end)r=requestAnimationFrame(step);else{busy=0;done&&done()}};r=requestAnimationFrame(step)},
 /* opening riffles: the gaps start wide, close up through the middle and
    open again into the last leaf, each nudged at random so no two runs match */
@@ -223,7 +223,8 @@ toggle=()=>{if(!pr){pq=1;return}if(busy)return;open=!open;dir=open?1:0;
   /* the close run backwards: a lift easing to a hover, the fall open, one soft rebound */
   q:[[0,1],[13,1],[14.5,.99,'h'],[18,1,'io']],
   c:[[0,0],[5,-17,'h'],[13,-180,'g'],[16,-176.5,'h'],[20,-180,'io']],
-  o:[[0,0],[5,17/180,'h'],[13,1,'g'],[16,.98,'h'],[20,1,'io']]},[-24,0])}
+  o:[[0,0],[5,17/180,'h'],[13,1,'g'],[16,.98,'h'],[20,1,'io']],
+  v:[[0,0],[17,1,'io']]},[-24,0])}
  else{
   /* closing in two curved beats: a lift that slows to a hover, then a fall like a dropped weight, one soft rebound; the view rides the same curve */
   let T=13,C0=[[0,-180],[5,-163,'h'],[T,0,'g'],[16,-3.5,'h'],[20,0,'io']];
