@@ -276,7 +276,8 @@ window.__book={turn,toggle,goto,fix,inB,view:(x,y)=>{X=x;Y=y;d()},state:()=>({op
   <g class="ccw">${C(62,1.2)}${L(ring(55,16,3.6),.9)}${C(48,1.2)}${[0,1,2,3,4,5,6,7].map(i=>{let a=i/8*2*M.PI;return L(`M${100+48*M.cos(a)} ${100+48*M.sin(a)}L${100+62*M.cos(a)} ${100+62*M.sin(a)}`,1)}).join('')}</g>
   <g>${L('M100 70V130',3.2)}${L('M86 89L114 111',3.2)}${L('M100 115L82 130M100 115L118 130',3.2)}</g></g></svg>`,
  /* the seal lies on the paper: one half on each page, so it bends with the spread and turns with the book */
- half=x=>{let e=document.createElement('div');e.setAttribute('aria-hidden','true');e.style.cssText=`position:absolute;left:0;top:0;width:220px;height:320px;overflow:hidden;pointer-events:none;display:none;transform-origin:0 50%;color:#000;backface-visibility:hidden;-webkit-backface-visibility:hidden;filter:drop-shadow(0 0 1px #efede8)`;e.innerHTML=SV;e.firstChild.style.left=x+'px';b.appendChild(e);return e},
+ half=x=>{let e=document.createElement('div');e.setAttribute('aria-hidden','true');e.style.cssText=`position:absolute;left:0;top:0;width:220px;height:320px;overflow:hidden;pointer-events:none;display:none;transform-origin:0 50%;color:#000;backface-visibility:hidden;-webkit-backface-visibility:hidden;filter:drop-shadow(0 0 1px #efede8)`;e.innerHTML=GH.map(()=>SV).join('');[...e.children].forEach((v,i)=>{v.style.left=x+'px';v.style.opacity=GH[i][1];v.dataset.g=i});b.appendChild(e);return e},
+ GH=[[0,1],[.22,.4],[.45,.22],[.7,.1]],lag=el=>GH[+el.closest('svg').dataset.g][0],
  HR=half(-150),HL=half(70),HS=[HL,HR],
  ps=[...b.querySelectorAll('div>svg path')].filter(p=>HS.some(h=>h.contains(p))),
  gs=HS.flatMap(h=>[...h.querySelectorAll('g.cw,g.ccw,g.sl')]),raf=0;
@@ -286,17 +287,17 @@ window.__book={turn,toggle,goto,fix,inB,view:(x,y)=>{X=x;Y=y;d()},state:()=>({op
  const place=()=>{let sv=24*M.max(0,M.min(1,o));HR.style.transform=hg(0)+`translateZ(${24-sv+.9}px)`;HL.style.transform=hg(1)+`translate3d(-220px,0,${-26+sv+.9}px)`;raf=requestAnimationFrame(place)},
   /* the view is taken from the reader: it glides square to the spread and holds there until the book is shut or left */
   lock=()=>{b.dataset.lock=1;cancelAnimationFrame(r);vx=vy=0;let x0=X,y0=(Y%360+540)%360-180,s0=performance.now(),g=()=>{let e=M.min(1,(performance.now()-s0)/450),q=1-(1-e)**3;X=x0+(-24-x0)*q;Y=y0+(0-y0)*q;d();e<1&&b.dataset.lock&&requestAnimationFrame(g)};requestAnimationFrame(g)},
-  spin=on=>gs.forEach(g=>{let c=g.classList;g.style.animation=on&&!still&&!c.contains('sl')?`sl-${c.contains('cw')?'cw':'ccw'} ${c.contains('cw')?14:9}s linear infinite`:''}),
+  spin=on=>gs.forEach(g=>{let c=g.classList;g.style.animation=on&&!still&&!c.contains('sl')?`sl-${c.contains('cw')?'cw':'ccw'} ${c.contains('cw')?14:9}s linear ${lag(g)}s infinite`:''}),
   show=v=>HS.forEach(h=>{h.style.display=v?'':'none'}),
   /* everything is written at once across the three seconds */
   draw=()=>{show(1);gs.forEach(g=>{if(g.classList.contains('sl')){g.style.transition='none';g.style.transform=''}});HS.forEach(h=>{h.style.transition='opacity .3s';h.style.opacity=1});spin(1);cancelAnimationFrame(raf);place();
    ps.forEach(p=>{p.style.transition='none';p.style.strokeDashoffset=1});HR.getBoundingClientRect();ps.forEach(p=>getComputedStyle(p).strokeDashoffset);
-   requestAnimationFrame(()=>requestAnimationFrame(()=>ps.forEach(p=>{p.style.transition='stroke-dashoffset 3s cubic-bezier(.5,0,.5,1)';p.style.strokeDashoffset=0})));lock()},
+   requestAnimationFrame(()=>requestAnimationFrame(()=>ps.forEach(p=>{p.style.transition=`stroke-dashoffset 3s cubic-bezier(.5,0,.5,1) ${lag(p)}s`;p.style.strokeDashoffset=0})));lock()},
   reset=()=>{cancelAnimationFrame(raf);raf=0;show(0);spin(0);ps.forEach(p=>{p.style.transition='none';p.style.strokeDashoffset=1})},
   wipe=()=>{delete b.dataset.lock;HS.forEach(h=>h.style.opacity=0);setTimeout(reset,320)},
   /* whole: the seal turns and draws itself in to the fold, then the book shuts on it */
-  seal=()=>{gs.forEach(g=>{if(g.classList.contains('sl')){g.style.transition='transform .45s cubic-bezier(.6,0,.9,.4)';g.style.transform='rotate(120deg) scale(.04)'}});
-   setTimeout(()=>{reset();delete b.dataset.lock;toggle();setTimeout(()=>dust(40),13*fr)},460)};
+  seal=()=>{gs.forEach(g=>{if(g.classList.contains('sl')){g.style.transition=`transform .45s cubic-bezier(.6,0,.9,.4) ${lag(g)*.4}s`;g.style.transform='rotate(120deg) scale(.04)'}});
+   setTimeout(()=>{reset();delete b.dataset.lock;toggle();setTimeout(()=>dust(40),13*fr)},460+GH[3][0]*400)};
  setInterval(()=>{let k=A.reduce((m,a,i)=>a<-90?i:m,0)-(N-LP);
   if(open&&!busy&&k<0){if(!t0){t0=performance.now();draw()}if(t0>0&&performance.now()-t0>3000){t0=-1;seal()}}
   else if(t0>0&&!(open&&k<0)){t0=0;wipe()}else if(t0<0&&!open)t0=0},100)}
