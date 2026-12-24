@@ -4,7 +4,7 @@
 
 # ✦ 2026
 
-## 24/12 · build 0.49
+## 24/12 · build 0.28
 *   `[lunarot-os:643d3df]` feat(dossier): while the eyes are open the pages cannot be turned: a pull lifts the page against them and they drag it back down
 *   `[lunarot-os:135e445]` feat(dossier): the eyes open half a second sooner, waking at once
 *   `[lunarot-os:d35e872]` feat(dossier): the eyes' afterimages trail a second longer, two seconds back
@@ -25,7 +25,7 @@
 *   `[lunarot-os:822f02f]` fix(dossier): a book opened from a turned pose swings home on one smooth curve, and its headbands are brown thread instead of a black and white tooth
 *   `[lunarot-os:3f226e0]` feat(dossier): each volume is bound with a geomantic figure, tooled on the front board and at the head of the spine
 
-## 23/12 · build 0.30
+## 23/12 · build 0.28
 *   `[lunarot-os:eb37803]` fix(dossier): a book in hand opens again: the reader is painted while it flies, and says it is ready even where a hidden frame gets no animation frames
 *   `[lunarot-os:d728b0c]` perf(dossier): each volume's pages are single files now, so a book holds a megabyte or two in memory instead of 26
 *   `[lunarot-os:9b717fc]` perf(dossier): the shelf flight is lighter: three afterimages, no bottom faces, the reader is not painted until the book lands
