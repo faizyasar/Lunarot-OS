@@ -261,6 +261,12 @@ $('pf').onchange=e=>{let f=e.target.files[0];f&&(po=1)&&document.body.style.setP
 /* wear your own skin: any image in the map's 108:74 shape */
 $('f').onchange=e=>{let f=e.target.files[0];f&&(own=1)&&document.body.style.setProperty('--s',`url(${URL.createObjectURL(f)})`)};
 window.__book={turn,toggle,goto,fix,inB,view:(x,y)=>{X=x;Y=y;d()},state:()=>({open,busy,k:A.reduce((m,a,i)=>a<-90?i:m,0)-(N-LP)})};
+/* turned about and let go, the book drifts back to where it rests after three seconds; a touch stops it */
+{let last=performance.now(),dr=0;const touch=()=>{last=performance.now();dr&&(cancelAnimationFrame(dr),dr=0)};
+ ['pointerdown','pointermove','wheel','keydown'].forEach(n=>addEventListener(n,e=>{if(n!='pointermove'||P.size)touch()},{capture:true,passive:true}));
+ setInterval(()=>{if(dr||busy||r||P.size||b.dataset.lock||document.documentElement.classList.contains('holo')||performance.now()-last<3000)return;
+  let[tx,ty]=open?[-24,0]:[-14,-32],x0=X,y0=(Y%360+540)%360-180;if(M.abs(tx-x0)<.5&&M.abs(ty-y0)<.5)return;
+  let s0=performance.now();const st=()=>{if(busy||P.size){dr=0;return}let e=M.min(1,(performance.now()-s0)/1600),q=e<.5?4*e*e*e:1-(-2*e+2)**3/2;X=x0+(tx-x0)*q;Y=y0+(ty-y0)*q;d();dr=e<1?requestAnimationFrame(st):0};dr=requestAnimationFrame(st)},200)}
 /* the pages before the title are not meant to be read: the site's eyes open on the spread. asleep, they wake and glance about,
    find the reader and hold, then the frenzy, and they shut with the book */
 {let t0=0,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
