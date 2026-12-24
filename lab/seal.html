@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="color-scheme" content="dark"><style>:root{color-scheme:dark}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>seal</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{min-height:100%;background:#080808;color:#efede8;font:15px 'Cormorant Garamond',Georgia,serif;user-select:none;-webkit-user-select:none}
+/* the spread the seal is written on: two pages of the mock set, the fold down the middle */
+#sp{position:relative;width:min(92vw,640px);aspect-ratio:434/314;margin:24px auto 0;background:url(pages.webp) 33.33% 33.33%/250% 400% no-repeat;box-shadow:0 18px 50px #000}
+#sp::after{content:'';position:absolute;inset:0 calc(50% - 14px);background:linear-gradient(90deg,#0000,#0003 45%,#0005 50%,#0003 55%,#0000)}
+#sp.plain{background:repeating-linear-gradient(45deg,#0000 0 5px,#0000000d 5px 6px),#e9e4d8}
+#sl{position:absolute;left:50%;top:50%;height:92%;aspect-ratio:1;transform:translate(-50%,-50%);color:#000;filter:drop-shadow(0 0 1px #efede8)}
+#sl svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+/* the controls: plain rows, no boxes */
+#ct{width:min(92vw,640px);margin:22px auto 40px;display:grid;grid-template-columns:auto 1fr auto;gap:10px 14px;align-items:center}
+#ct label{opacity:.6;letter-spacing:.04em}
+#ct output{font:12px ui-monospace,Menlo,monospace;opacity:.6;min-width:4ch;text-align:right}
+input[type=range]{width:100%;accent-color:#efede8}
+.row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.row b{font-weight:500;opacity:.6;margin-right:4px}
+.row a{cursor:pointer;opacity:.45;border-bottom:1px solid #0000}
+.row a.on{opacity:1;border-bottom-color:#efede8}
+.row a:hover{opacity:.85}
+#go{grid-column:1/-1;justify-self:center;font:500 20px 'Cormorant Garamond',serif;letter-spacing:.08em;cursor:pointer;opacity:.9;margin-top:6px}
+#go:hover{opacity:1;text-shadow:0 0 12px rgba(239,237,232,.4)}
+#mn{text-align:center;margin-top:14px;opacity:.75;font-style:italic;min-height:1.4em}
+</style></head>
+<body>
+<div id="sp"><div id="sl"></div></div>
+<div id="mn"></div>
+<div id="ct">
+ <div class="row" id="rr"><b>rune</b></div>
+ <div class="row" id="pp"><b>paper</b><a data-v="mock" class="on">mock page</a><a data-v="plain">blank</a></div>
+ <div class="row" id="ee"><b>pace</b><a data-v="even" class="on">even</a><a data-v="sure">slow, then sure</a><a data-v="rush">rush, then crawl</a></div>
+ <label>time</label><input id="t" type="range" min="1" max="6" step=".25" value="3"><output></output>
+ <label>afterimages</label><input id="n" type="range" min="0" max="6" step="1" value="3"><output></output>
+ <label>trail</label><input id="lg" type="range" min=".05" max=".5" step=".01" value=".23"><output></output>
+ <label>turn</label><input id="sp_" type="range" min="0" max="3" step=".1" value="1"><output></output>
+ <label>script</label><input id="gl" type="range" min="8" max="44" step="1" value="28"><output></output>
+ <label>ink</label><input id="w" type="range" min=".5" max="2.5" step=".05" value="1"><output></output>
+ <div class="row" id="sd"><b>script hand</b><a data-v="7" class="on">i</a><a data-v="19">ii</a><a data-v="113">iii</a><a data-v="997">iv</a></div>
+ <div id="go">write the seal</div>
+</div>
+<script>
+const M=Math,$=id=>document.getElementById(id);
+/* forbidding marks, each a few strokes in a 100 x 100 box around the centre */
+const RUNES={
+ 'Isa, Naudiz, Algiz turned':{m:'the halt, the constraint, the warning',d:['M100 70V130','M86 89L114 111','M100 115L82 130M100 115L118 130']},
+ 'Isa':{m:'ice, the halt: no further',d:['M100 68V132']},
+ 'Naudiz':{m:'need, the bond laid on you',d:['M100 68V132','M84 88L116 108']},
+ 'Algiz turned':{m:'the shield upside down: danger',d:['M100 68V132','M100 112L80 132M100 112L120 132']},
+ 'Thurisaz and Isa':{m:'the thorn and the halt: a gate held shut',d:['M94 68V132','M94 84L114 100L94 116','M110 68V132']},
+ 'Hagalaz':{m:'hail, the ruin that comes unasked',d:['M88 68V132','M112 68V132','M88 86L112 112']},
+ 'Isa crossed':{m:'the halt four ways: nothing passes',d:['M100 68V132','M68 100H132','M78 78L122 122M122 78L78 122']}
+};
+let rune=Object.keys(RUNES)[0],paper='mock',pace='even',seed=7;
+const ease={even:'cubic-bezier(.5,0,.5,1)',sure:'cubic-bezier(.7,0,.3,1)',rush:'cubic-bezier(.1,.8,.3,1)'};
+const V=id=>+$(id).value;
+/* the seal's script: small staves with a branch or two; the hand decides how they fall */
+function build(){
+ let sd=seed,rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,w=V('w');
+ const glyph=(a,r,h)=>{let x=100+r*M.cos(a),y=100+r*M.sin(a),c=M.cos(a+M.PI/2),s=M.sin(a+M.PI/2),ux=M.cos(a),uy=M.sin(a),P=(u,v)=>`${(x+ux*u+c*v).toFixed(2)} ${(y+uy*u+s*v).toFixed(2)}`,
+   d=`M${P(-h,0)}L${P(h,0)}`,n=1+(rnd()*2|0);for(let i=0;i<n;i++){let u=(rnd()*2-1)*h*.7,sg=rnd()<.5?-1:1,q=h*(.45+rnd()*.4);d+=`M${P(u,0)}L${P(u+sg*q*.6,sg*q*(rnd()<.5?1:-1))}`}return d},
+  ring=(r,n,h)=>[...Array(n)].map((_,i)=>glyph(i/n*2*M.PI,r,h)).join(''),
+  L=(d,k)=>`<path d="${d}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" stroke-width="${(k*w).toFixed(2)}"/>`,
+  C=(r,k)=>L(`M${100+r} 100A${r} ${r} 0 1 1 ${100-r} 100A${r} ${r} 0 1 1 ${100+r} 100`,k),
+  g=V('gl');
+ const svg=`<svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-linecap="square"><g class="sl"><g class="cw">${C(94,1.6)}${C(88,.8)}${L(ring(81,g,4.2),.9)}${C(74,.8)}</g>
+  <g class="ccw">${C(62,1.2)}${L(ring(55,M.round(g*.57),3.6),.9)}${C(48,1.2)}${[...Array(8)].map((_,i)=>{let a=i/8*2*M.PI;return L(`M${100+48*M.cos(a)} ${100+48*M.sin(a)}L${100+62*M.cos(a)} ${100+62*M.sin(a)}`,1)}).join('')}</g>
+  <g>${RUNES[rune].d.map(d=>L(d,3.2)).join('')}</g></g></svg>`;
+ const n=V('n'),lg=V('lg');$('sl').innerHTML=[...Array(n+1)].map(()=>svg).join('');
+ [...$('sl').children].forEach((v,i)=>{v.style.opacity=i?M.max(.06,.45*(1-i/(n+1))):1;v.dataset.lag=i*lg});
+ $('mn').textContent=`${rune}: ${RUNES[rune].m}`;
+}
+/* write it: blank, then every stroke at once over the time; the rings turn, the afterimages a beat behind; then it draws itself in */
+let tm=[];
+function write(){
+ tm.forEach(clearTimeout);tm=[];build();
+ const T=V('t'),turn=V('sp_'),svgs=[...$('sl').children];
+ svgs.forEach(v=>{v.getBoundingClientRect();v.querySelectorAll('path').forEach(p=>getComputedStyle(p).strokeDashoffset)});
+ requestAnimationFrame(()=>requestAnimationFrame(()=>svgs.forEach(v=>{let l=+v.dataset.lag;
+  v.querySelectorAll('path').forEach(p=>{p.style.transition=`stroke-dashoffset ${T}s ${ease[pace]} ${l}s`;p.style.strokeDashoffset=0});
+  v.querySelectorAll('g.cw,g.ccw').forEach(g=>{g.style.transformOrigin='100px 100px';let cw=g.classList.contains('cw');if(turn>0)g.style.animation=`${cw?'cw':'ccw'} ${(cw?14:9)/turn}s linear ${l}s infinite`})})));
+ tm.push(setTimeout(()=>svgs.forEach(v=>{let g=v.querySelector('g.sl');g.style.transformOrigin='100px 100px';g.style.transition=`transform .45s cubic-bezier(.6,0,.9,.4) ${+v.dataset.lag*.4}s,opacity .2s ease ${.4+ +v.dataset.lag*.4}s`;g.style.transform='rotate(120deg) scale(.04)';g.style.opacity=0}),T*1000+300));
+}
+/* the choices */
+const pick=(row,fn)=>$(row).addEventListener('click',e=>{let a=e.target.closest('a');if(!a)return;$(row).querySelectorAll('a').forEach(x=>x.classList.toggle('on',x===a));fn(a.dataset.v);write()});
+Object.keys(RUNES).forEach((k,i)=>{let a=document.createElement('a');a.textContent=k;a.dataset.v=k;i||a.classList.add('on');$('rr').appendChild(a)});
+pick('rr',v=>rune=v);pick('pp',v=>{paper=v;$('sp').classList.toggle('plain',v=='plain')});pick('ee',v=>pace=v);pick('sd',v=>seed=+v);
+document.querySelectorAll('#ct input').forEach(i=>{let o=i.nextElementSibling,u={t:'s',lg:'s',sp_:'×'}[i.id]||'';const sh=()=>o.textContent=i.value+u;sh();i.addEventListener('input',sh);i.addEventListener('change',write)});
+$('go').onclick=write;$('sp').onclick=write;
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'@keyframes cw{to{transform:rotate(360deg)}}@keyframes ccw{to{transform:rotate(-360deg)}}'}));
+write();
+</script>
+</body></html>
