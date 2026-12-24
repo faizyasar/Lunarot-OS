@@ -4,7 +4,8 @@
 
 # ✦ 2026
 
-## 24/12 · build 0.38
+## 24/12 · build 0.39
+*   `[lunarot-os:89a0c9c]` feat(dossier): on the mock pages a forbidding bindrune draws itself over the book instead of the shaking and flicker; whole, the book shuts and the rune fades
 *   `[lunarot-os:a8ed9b0]` feat(dossier): on the mock pages the book fights: it shakes harder each moment, the room flickers dark and negative, the phone buzzes, and at three seconds it slams shut in a burst of dust
 *   `[lunarot-os:c6654a2]` feat(dossier): three seconds on the mock pages and the book shuts itself
 *   `[lunarot-os:c5ba8a5]` feat(dossier): turning back from a volume's title page goes on into the mock pages in front of it
