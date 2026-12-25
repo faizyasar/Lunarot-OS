@@ -47,9 +47,12 @@ function cardEl(card){
  const e=document.createElement('div');e.className='cd';
  if(card=='back'){e.classList.add('back');e.innerHTML=`<div class="bd">${backSVG()}</div><div class="full"></div>`;return e}
  e.innerHTML=`<div class="full"><div class="ph">${card.file}</div></div>`;return e}
-/* put the picture in: art/<file>.jpg, then .png, .webp. 'as is' keeps it untouched; the other two turn it to ink on bone */
-function fill(e,card,mode,opt){return new Promise(res=>{const fu=e.querySelector('.full'),f=card=='back'?'CardBacks':card.file;let ex=['jpg','jpeg','png','webp'],i=0;
- const tr=()=>{if(i>=ex.length)return res(false);const im=new Image;im.onload=()=>{const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;
+/* which pictures there are: art/list.json names each file present, so the bench asks only for those
+   instead of trying every card and every extension (316 misses a visit, which a file host may throttle) */
+let ART=null;const art=()=>ART||(ART=fetch('art/list.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}))); 
+/* put the picture in. 'as is' keeps it untouched; the other two turn it to ink on bone */
+function fill(e,card,mode,opt){return art().then(L=>new Promise(res=>{const fu=e.querySelector('.full'),f=card=='back'?'CardBacks':card.file;if(!L[f])return res(false);
+ const im=new Image;im.onload=()=>{const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;
    if(mode=='asis'){const c=cv.getContext('2d'),s=M.max(cv.width/im.width,cv.height/im.height),dw=im.width*s,dh=im.height*s;c.imageSmoothingQuality='high';c.drawImage(im,(cv.width-dw)/2,(cv.height-dh)/2,dw,dh)}
    else paint(cv,im,mode,opt);
-   fu.innerHTML='';fu.appendChild(cv);e.classList.add('has');res(true)};im.onerror=()=>{i++;tr()};im.src=`art/${f}.${ex[i]}`};tr()})}
+   fu.innerHTML='';fu.appendChild(cv);e.classList.add('has');res(true)};im.onerror=()=>res(false);im.src=`art/${L[f]}`}))}
