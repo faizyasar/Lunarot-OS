@@ -4,9 +4,9 @@
 <style>*{margin:0}html,body{background:#000}</style></head><body>
 <script src="deck.js"></script><script src="card.js"></script>
 <script>
-/* one card for export: card.html?f=00-TheFool&m=dither (or f=CardBacks) */
+/* one card for export: card.html?f=00-TheFool&m=asis (or f=CardBacks) */
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
 const Q=new URLSearchParams(location.search),f=Q.get('f'),c=f=='CardBacks'?'back':DECK.find(d=>d.file==f);
 document.fonts.ready.then(async()=>{const e=cardEl(c);e.id='card';document.body.appendChild(e);
- if(c!='back')await fill(e,c,Q.get('m')||'dither',{contrast:+(Q.get('c')||1.15),bright:+(Q.get('b')||0)});document.body.dataset.done=1});
+ await fill(e,c,Q.get('m')||'asis',{contrast:+(Q.get('c')||1.15),bright:+(Q.get('b')||0)});document.body.dataset.done=1});
 </script></body></html>

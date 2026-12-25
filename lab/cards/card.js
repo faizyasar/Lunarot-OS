@@ -1,6 +1,5 @@
-/* one card, drawn at 300 x 527 like the reference set: a thin ink margin, the bone card with round corners,
-   the picture in an ink frame, the number at its head, the name on a plate at the foot. The back is one design for all 78,
-   the same either way up so a reversed card cannot be told before it turns. */
+/* one card at 300 x 527, the size of the reference set. The drawn back stands in until art/CardBacks is there:
+   one design for all 78, the same either way up so a reversed card cannot be told before it turns. */
 const INK='#000',BONE='#efede8',W=300,H=527;
 const css=`
 .cd{position:relative;width:${W}px;height:${H}px;background:${INK};flex:none;font-family:'Cormorant Garamond',Georgia,serif}
@@ -13,7 +12,10 @@ const css=`
 .cd .nm i{font:italic 500 15px/1 'Cormorant Garamond',serif;letter-spacing:0;text-transform:none;margin:0 -.05em}
 .cd .nm.sm{font-size:17px}
 .cd.back .bd{background:${INK}}
-.cd.back svg{position:absolute;inset:0;width:100%;height:100%}`;
+.cd.back svg{position:absolute;inset:0;width:100%;height:100%}
+.cd .full{position:absolute;inset:0}.cd .full canvas{width:100%;height:100%;display:block}
+.cd .full .ph{position:absolute;inset:6px;border-radius:10px;font:12px ui-monospace,Menlo,monospace;color:#0006}
+.cd.back.has .bd{display:none}`;
 /* the picture: a photo cut to the frame, then turned to ink on bone. 'dither' is dots of ink, 'tone' keeps the greys between ink and bone */
 function paint(cv,img,mode,{x=.5,y=.5,zoom=1,contrast=1.15,bright=0}={}){
  const w=cv.width,h=cv.height,c=cv.getContext('2d',{willReadFrequently:true}),s=M.max(w/img.width,h/img.height)*zoom,dw=img.width*s,dh=img.height*s;
@@ -39,13 +41,15 @@ function backSVG(){
  <g transform="translate(${cx} ${cy})"><circle r="104" fill="${INK}" stroke="none"/><circle r="100" stroke-width=".7" stroke-dasharray="3 3"/><circle r="88" stroke-width=".5"/><circle r="60" stroke-width="1"/><circle r="36" stroke-width=".6"/>
  ${[...Array(12)].map((_,i)=>{let a=i/12*M.PI*2;return`<path d="M${(36*M.cos(a)).toFixed(2)} ${(36*M.sin(a)).toFixed(2)}L${(60*M.cos(a)).toFixed(2)} ${(60*M.sin(a)).toFixed(2)}" stroke-width=".6"/>`}).join('')}
  <circle r="7" stroke-width="1.2"/><path d="M0 -7V7M-7 0H7" stroke-width=".8"/></g></svg>`}
-/* build one card's element; card is an entry of DECK or 'back' */
+/* a card is its own picture, full size: the lettering, numbers and border are already drawn on it.
+   card is an entry of DECK or 'back'; with no picture yet, the back is the drawn one and a face is blank paper with its file name */
 function cardEl(card){
  const e=document.createElement('div');e.className='cd';
- if(card=='back'){e.classList.add('back');e.innerHTML=`<div class="bd">${backSVG()}</div>`;return e}
- const nm=card.name.replace(/ of /,' <i>of</i> ');
- e.innerHTML=`<div class="bd"><div class="art"><div class="ph">${card.num||(card.rank==1?'A':card.name.split(' ')[0][0])}</div></div>${card.num?`<div class="no">${card.num}</div>`:''}<div class="nm${card.name.length>17?' sm':''}">${nm}</div></div>`;
- return e}
-/* put a photo into a card: art/<file>.jpg, then .png, then .webp; nothing found leaves the placeholder */
-function fill(e,card,mode,opt){return new Promise(res=>{const art=e.querySelector('.art');let ex=['jpg','jpeg','png','webp'],i=0;
- const tr=()=>{if(i>=ex.length)return res(false);const im=new Image;im.onload=()=>{const cv=document.createElement('canvas'),r=art.getBoundingClientRect(),k=2;cv.width=M.round((art.clientWidth)*k);cv.height=M.round((art.clientHeight)*k);paint(cv,im,mode,opt);art.querySelector('.ph')?.remove();art.prepend(cv);res(true)};im.onerror=()=>{i++;tr()};im.src=`art/${card.file}.${ex[i]}`};tr()})}
+ if(card=='back'){e.classList.add('back');e.innerHTML=`<div class="bd">${backSVG()}</div><div class="full"></div>`;return e}
+ e.innerHTML=`<div class="full"><div class="ph">${card.file}</div></div>`;return e}
+/* put the picture in: art/<file>.jpg, then .png, .webp. 'as is' keeps it untouched; the other two turn it to ink on bone */
+function fill(e,card,mode,opt){return new Promise(res=>{const fu=e.querySelector('.full'),f=card=='back'?'CardBacks':card.file;let ex=['jpg','jpeg','png','webp'],i=0;
+ const tr=()=>{if(i>=ex.length)return res(false);const im=new Image;im.onload=()=>{const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;
+   if(mode=='asis'){const c=cv.getContext('2d'),s=M.max(cv.width/im.width,cv.height/im.height),dw=im.width*s,dh=im.height*s;c.imageSmoothingQuality='high';c.drawImage(im,(cv.width-dw)/2,(cv.height-dh)/2,dw,dh)}
+   else paint(cv,im,mode,opt);
+   fu.innerHTML='';fu.appendChild(cv);e.classList.add('has');res(true)};im.onerror=()=>{i++;tr()};im.src=`art/${f}.${ex[i]}`};tr()})}

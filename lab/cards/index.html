@@ -19,7 +19,7 @@ html,body{background:#080808;color:#efede8;font:15px 'Cormorant Garamond',Georgi
 #dk.big .sc{width:300px;height:527px}#dk.big .sc .cd{transform:none}
 </style></head><body>
 <div id="ct">
- <span><b>picture</b><a data-v="dither" class="on">ink dots</a><a data-v="tone">ink to bone</a></span>
+ <span><b>picture</b><a data-v="asis" class="on">as it is</a><a data-v="dither">ink dots</a><a data-v="tone">ink to bone</a></span>
  <span><b>size</b><a data-s="small" class="on">half</a><a data-s="big">full</a></span>
  <span><label>contrast <input id="cn" type="range" min=".6" max="2" step=".05" value="1.15"></label> <output></output></span>
  <span><label>light <input id="br" type="range" min="-.3" max=".3" step=".02" value="0"></label> <output></output></span>
@@ -28,11 +28,11 @@ html,body{background:#080808;color:#efede8;font:15px 'Cormorant Garamond',Georgi
 <script src="deck.js"></script><script src="card.js"></script>
 <script>
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
-let mode='dither';const $=id=>document.getElementById(id);
+let mode='asis';const $=id=>document.getElementById(id);
 const opt=()=>({contrast:+$('cn').value,bright:+$('br').value});
 async function draw(){const dk=$('dk');dk.innerHTML='';
  for(const c of ['back',...DECK]){const f=document.createElement('figure'),s=document.createElement('div');s.className='sc';const e=cardEl(c);s.appendChild(e);f.appendChild(s);
-  f.insertAdjacentHTML('beforeend',`<figcaption>${c=='back'?'CardBacks':c.file}</figcaption>`);dk.appendChild(f);if(c!='back')fill(e,c,mode,opt())}}
+  f.insertAdjacentHTML('beforeend',`<figcaption>${c=='back'?'CardBacks':c.file}</figcaption>`);dk.appendChild(f);fill(e,c,mode,opt())}}
 document.querySelectorAll('#ct a[data-v]').forEach(a=>a.onclick=()=>{mode=a.dataset.v;document.querySelectorAll('#ct a[data-v]').forEach(x=>x.classList.toggle('on',x==a));draw()});
 document.querySelectorAll('#ct a[data-s]').forEach(a=>a.onclick=()=>{$('dk').classList.toggle('big',a.dataset.s=='big');document.querySelectorAll('#ct a[data-s]').forEach(x=>x.classList.toggle('on',x==a))});
 document.querySelectorAll('#ct input').forEach(i=>{const o=i.parentElement.nextElementSibling,sh=()=>o.textContent=i.value;sh();i.oninput=sh;i.onchange=draw});
