@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="color-scheme" content="dark"><style>:root{color-scheme:dark}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cards</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{background:#080808;color:#efede8;font:15px 'Cormorant Garamond',Georgia,serif}
+#ct{position:sticky;top:0;z-index:2;background:#080808;padding:14px 18px;display:flex;flex-wrap:wrap;gap:8px 22px;align-items:baseline}
+#ct b{font-weight:500;opacity:.6;margin-right:4px}
+#ct a{cursor:pointer;opacity:.45;border-bottom:1px solid #0000;margin-right:10px}#ct a.on{opacity:1;border-bottom-color:#efede8}
+#ct label{opacity:.6}#ct input{accent-color:#efede8;vertical-align:middle}
+#ct output{font:12px ui-monospace,Menlo,monospace;opacity:.6}
+#dk{display:flex;flex-wrap:wrap;gap:18px;padding:10px 18px 40px}
+#dk figure{display:flex;flex-direction:column;align-items:center;gap:6px}
+#dk figcaption{font:11px ui-monospace,Menlo,monospace;opacity:.45}
+.sc{width:150px;height:263.5px;overflow:hidden}.sc .cd{transform:scale(.5);transform-origin:0 0}
+#dk.big .sc{width:300px;height:527px}#dk.big .sc .cd{transform:none}
+</style></head><body>
+<div id="ct">
+ <span><b>picture</b><a data-v="dither" class="on">ink dots</a><a data-v="tone">ink to bone</a></span>
+ <span><b>size</b><a data-s="small" class="on">half</a><a data-s="big">full</a></span>
+ <span><label>contrast <input id="cn" type="range" min=".6" max="2" step=".05" value="1.15"></label> <output></output></span>
+ <span><label>light <input id="br" type="range" min="-.3" max=".3" step=".02" value="0"></label> <output></output></span>
+</div>
+<div id="dk"></div>
+<script src="deck.js"></script><script src="card.js"></script>
+<script>
+document.head.appendChild(Object.assign(document.createElement('style'),{textContent:css}));
+let mode='dither';const $=id=>document.getElementById(id);
+const opt=()=>({contrast:+$('cn').value,bright:+$('br').value});
+async function draw(){const dk=$('dk');dk.innerHTML='';
+ for(const c of ['back',...DECK]){const f=document.createElement('figure'),s=document.createElement('div');s.className='sc';const e=cardEl(c);s.appendChild(e);f.appendChild(s);
+  f.insertAdjacentHTML('beforeend',`<figcaption>${c=='back'?'CardBacks':c.file}</figcaption>`);dk.appendChild(f);if(c!='back')fill(e,c,mode,opt())}}
+document.querySelectorAll('#ct a[data-v]').forEach(a=>a.onclick=()=>{mode=a.dataset.v;document.querySelectorAll('#ct a[data-v]').forEach(x=>x.classList.toggle('on',x==a));draw()});
+document.querySelectorAll('#ct a[data-s]').forEach(a=>a.onclick=()=>{$('dk').classList.toggle('big',a.dataset.s=='big');document.querySelectorAll('#ct a[data-s]').forEach(x=>x.classList.toggle('on',x==a))});
+document.querySelectorAll('#ct input').forEach(i=>{const o=i.parentElement.nextElementSibling,sh=()=>o.textContent=i.value;sh();i.oninput=sh;i.onchange=draw});
+document.fonts.ready.then(draw);
+</script></body></html>
