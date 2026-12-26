@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="color-scheme" content="dark"><style>:root{color-scheme:dark}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>psx</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{height:100%;background:#080808;color:#efede8;font:15px 'Cormorant Garamond',Georgia,serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+body.px canvas{image-rendering:pixelated}
+#ct,#nm,#ld,#bk{z-index:1}
+#ct{position:fixed;left:0;right:0;top:0;padding:12px 16px;display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;background:linear-gradient(#080808e6,#08080800)}
+#ct b{font-weight:500;opacity:.55;margin-right:4px}
+#ct a{cursor:pointer;opacity:.45;border-bottom:1px solid #0000;margin-right:10px;white-space:nowrap}#ct a.on{opacity:1;border-bottom-color:#efede8}
+#nm{position:fixed;left:0;right:0;bottom:22px;text-align:center;font-style:italic;opacity:.8;pointer-events:none;min-height:1.2em}
+#ld{position:fixed;inset:0;display:grid;place-items:center;font:12px ui-monospace,Menlo,monospace;letter-spacing:.15em;opacity:.6;pointer-events:none}
+#bk{position:fixed;left:16px;bottom:16px;cursor:pointer;opacity:0;transition:opacity .3s;pointer-events:none}#bk.on{opacity:.8;pointer-events:auto}
+</style></head><body class="px">
+<div id="ct">
+ <span id="pk"><b>pack</b><a data-k="tools" class="on">tools</a><a data-k="household">household</a><a data-k="kitchen">kitchen</a><a data-k="seating">seating</a></span>
+ <span id="lk"><b>look</b><a data-v="px" class="on">old console</a><a data-v="hd">smooth</a></span>
+ <span id="gl"><b>lamps</b><a data-v="1" class="on">lit</a><a data-v="0">off</a></span>
+</div>
+<div id="ld">loading</div><div id="nm"></div><div id="bk">back to all</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const $=id=>document.getElementById(id),M=Math;
+/* the eight tools, each its own file with its own picture and, for some, a glow map */
+const TOOLS=[['EMF_Detector','EMF detector'],['Flashlight','Flashlight'],['Flashlight_Poquet','Pocket flashlight'],['Photo_Camera','Photo camera'],['Spirit_Box','Spirit box'],['Thermal_Camera','Thermal camera'],['Thermometer','Thermometer'],['Voice_Recorder','Voice recorder']];
+const GLOW={EMF_Detector:['EMF_Detector_Emissor_01','EMF_Detector_Emissor_02','EMF_Detector_Emissor_03','EMF_Detector_Emissor_04','EMF_Detector_Emissor'],Flashlight_Poquet:['Flashlight_Poquet_Emissor'],Spirit_Box:['Spirit_Box_Emissor'],Thermometer:['Thermometer_Emissor']};
+const R=new T.WebGLRenderer({antialias:false});document.body.appendChild(R.domElement);R.outputColorSpace=T.SRGBColorSpace;
+const S=new T.Scene();S.background=new T.Color(0x080808);S.add(new T.HemisphereLight(0xffffff,0x3a3a3a,2.2));const sun=new T.DirectionalLight(0xffffff,1.3);sun.position.set(3,5,4);S.add(sun);
+const cam=new T.PerspectiveCamera(40,1,.1,5000),ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.dampingFactor=.08;
+/* the old console look: drawn at a small size and blown up with hard pixels; textures sampled without smoothing */
+let px=true,lit=true;const size=()=>{const w=innerWidth,h=innerHeight,k=px?M.min(1,240/h):M.min(2,devicePixelRatio);R.setPixelRatio(k);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};addEventListener('resize',size);size();
+const sharp=o=>o.traverse(q=>{if(!q.isMesh)return;(Array.isArray(q.material)?q.material:[q.material]).forEach(m=>{if(m.map){m.map.magFilter=px?T.NearestFilter:T.LinearFilter;m.map.minFilter=px?T.NearestMipmapNearestFilter:T.LinearMipmapLinearFilter;m.map.needsUpdate=true}})});
+const tl=new T.TextureLoader(),tex=u=>{const t=tl.load(u);t.colorSpace=T.SRGBColorSpace;return t};
+/* the household packs keep their textures in one shared folder */
+const man=new T.LoadingManager();man.setURLModifier(u=>/\.(jpe?g|png)$/i.test(u)&&!u.includes('/tools/')?'textures/'+decodeURIComponent(u.split(/[\\/]/).pop()):u);
+const cache={};let root=null,glows=[];
+async function pack(k){
+ if(cache[k])return cache[k];$('ld').style.display='';
+ let g=new T.Group();
+ if(k=='tools'){await Promise.all(TOOLS.map(async([n,label],i)=>{const o=await new FBXLoader().loadAsync(`tools/${n}/${n}.fbx`);const map=tex(`tools/${n}/${n}.png`);
+   const em=GLOW[n]?GLOW[n].map(e=>tex(`tools/${n}/${e}.png`)):null;
+   o.traverse(q=>{if(q.isMesh){q.material=new T.MeshLambertMaterial({map,emissive:em?0xffffff:0x000000,emissiveMap:em?em[0]:null,emissiveIntensity:em?1:0});if(em)glows.push({m:q.material,em})}});
+   const b=new T.Box3().setFromObject(o),c=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3()),w=new T.Group();o.position.sub(c);w.add(o);
+   const f=12/M.max(s.x,s.y,s.z);w.scale.setScalar(f);w.position.set((i%4-1.5)*16,0,(i<4?-1:1)*9);w.name=label;g.add(w)}))}
+ else{const o=await new FBXLoader(man).loadAsync(`models/${k}.fbx`);g.add(o);g.userData.items=o}
+ sharp(g);cache[k]=g;$('ld').style.display='none';return g}
+/* frame a thing: the camera backs off to fit it and turns about it */
+const frame=(o,fly=true)=>{const b=new T.Box3().setFromObject(o),c=b.getCenter(new T.Vector3()),r=b.getSize(new T.Vector3()).length()/2||1;
+ const to=c.clone().add(new T.Vector3(r*1.3,r*1.05,r*2.3)),fr=cam.position.clone(),f0=ctl.target.clone(),s0=performance.now();cam.near=r/200;cam.far=r*60;cam.updateProjectionMatrix();
+ if(!fly){cam.position.copy(to);ctl.target.copy(c);return}
+ const st=()=>{let e=M.min(1,(performance.now()-s0)/700),q=1-(1-e)**3;cam.position.lerpVectors(fr,to,q);ctl.target.lerpVectors(f0,c,q);e<1&&requestAnimationFrame(st)};st()};
+let cur='tools',solo=null;
+async function show(k){cur=k;solo=null;$('bk').classList.remove('on');$('nm').textContent='';const g=await pack(k);if(cur!=k)return;root&&S.remove(root);root=g;S.add(g);
+ g.traverse(q=>q.visible=true);ctl.autoRotate=false;frame(g,false)}
+/* tap a thing to take it out alone; it turns slowly in the middle. Back brings the rest */
+const kids=()=>cur=='tools'?root.children:root.userData.items.children;
+const top=o=>{const ks=kids();while(o&&!ks.includes(o))o=o.parent;return o};
+const ray=new T.Raycaster();let down=null;
+R.domElement.addEventListener('pointerdown',e=>down={x:e.clientX,y:e.clientY,t:performance.now()});
+R.domElement.addEventListener('pointerup',e=>{if(!down||M.hypot(e.clientX-down.x,e.clientY-down.y)>6||performance.now()-down.t>400||solo)return;
+ ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1),cam);const h=ray.intersectObject(root,true).find(q=>q.object.visible);if(!h)return;
+ const t=top(h.object);if(!t)return;solo=t;kids().forEach(q=>q.visible=q==t);$('nm').textContent=(t.name||'').replace(/_/g,' ').replace(/ \d+$/,'');$('bk').classList.add('on');frame(t);ctl.autoRotate=true;ctl.autoRotateSpeed=1.2});
+$('bk').onclick=()=>{if(!solo)return;solo=null;kids().forEach(q=>q.visible=true);$('bk').classList.remove('on');$('nm').textContent='';ctl.autoRotate=false;frame(root)};
+const pick=(row,fn)=>$(row).addEventListener('click',e=>{let a=e.target.closest('a');if(!a)return;$(row).querySelectorAll('a').forEach(x=>x.classList.toggle('on',x===a));fn(a.dataset)});
+pick('pk',d=>show(d.k));pick('lk',d=>{px=d.v=='px';document.body.classList.toggle('px',px);size();Object.values(cache).forEach(sharp)});pick('gl',d=>lit=d.v=='1');
+/* the EMF meter climbs and falls through its five lamps; the other lamps hold */
+let t0=performance.now();R.setAnimationLoop(()=>{ctl.update();const t=(performance.now()-t0)/1000;
+ glows.forEach(({m,em})=>{m.emissiveIntensity=lit?1:0;if(em.length>1){const i=M.floor((M.sin(t*1.7)*.5+.5)*(em.length-.01));if(m.emissiveMap!==em[i]){m.emissiveMap=em[i];m.needsUpdate=true}}});
+ R.render(S,cam)});
+show('tools');
+</script></body></html>
