@@ -8,3 +8,9 @@ Free to use, change and share under CC0 (public domain dedication). No credit is
 | Paquete de modelos PSX 3 (household: 593 objects, 104 textures) | Elbolilloduro | https://elbolilloduro.itch.io/paquete-de-modelos-psx-3 | CC0 |
 
 Terms as reported by the site's owner on 26/12/2026; the itch.io pages could not be read from the build environment.
+
+## Made here to fill gaps
+
+Three textures were missing or broken in the packs as downloaded, so they were made for this site (same terms, CC0):
+`made/Electronics.jpg` (TVs, radios, video players, remotes, watering cans, laid out on the pack's own UVs),
+`made/Plastic_01.jpg` (Chair_22), `made/Fabric_06.jpg` (Armchair_02). `made/preview.png` shows them on their models.
