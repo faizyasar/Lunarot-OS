@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><body style="margin:0;background:#080808"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+/* a contact sheet: one of each kind of object in a pack, on black, named underneath. ?p=household|kitchen|seating&gray=1 */
+import * as T from 'three';import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
+const Q=new URLSearchParams(location.search),pk=Q.get('p')||'household',gray=Q.get('gray')=='1';
+const man=new T.LoadingManager();man.setURLModifier(u=>/\.(jpe?g|png)$/i.test(u)?'textures/'+decodeURIComponent(u.split(/[\\/]/).pop()):u);
+const o=await new FBXLoader(man).loadAsync(`models/${pk}.fbx`);await new Promise(r=>setTimeout(r,3000));o.updateMatrixWorld(true);
+const seen=new Map;o.children.forEach(c=>{const k=c.name.replace(/[_.]?\d+$/,'').replace(/_$/,'');if(!seen.has(k))seen.set(k,c)});
+const only=Q.get('only');const K=only?only.split(',').filter(k=>seen.has(k)):[...seen.keys()].sort(),N=K.length,cols=+(Q.get('c')||12),cw=150,ch=170,rows=Math.ceil(N/cols);
+const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(cols*cw,rows*ch);R.setScissorTest(true);document.body.appendChild(R.domElement);
+const lab=document.createElement('canvas');lab.width=cols*cw;lab.height=rows*ch;lab.style.cssText='position:absolute;left:0;top:0';document.body.appendChild(lab);const g=lab.getContext('2d');g.fillStyle='#efede8';g.font='11px monospace';g.textAlign='center';
+K.forEach((k,i)=>{const src=seen.get(k),s=new T.Scene();s.add(new T.HemisphereLight(0xffffff,0x444444,2.3));const dl=new T.DirectionalLight(0xffffff,1.2);dl.position.set(2,3,3);s.add(dl);
+ const x=src.clone(true);x.applyMatrix4(src.parent.matrixWorld);s.add(x);x.updateMatrixWorld(true);
+ if(gray)x.traverse(q=>{if(q.isMesh){const ms=Array.isArray(q.material)?q.material:[q.material];q.material=ms.map(m=>{const n=m.clone();n.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <dithering_fragment>','gl_FragColor.rgb=vec3(dot(gl_FragColor.rgb,vec3(.299,.587,.114)));#include <dithering_fragment>')};return n});if(q.material.length==1)q.material=q.material[0]}});
+ const b=new T.Box3().setFromObject(x),c=b.getCenter(new T.Vector3()),r=b.getSize(new T.Vector3()).length()/2||1;
+ const cam=new T.PerspectiveCamera(30,cw/(ch-20),r/100,r*100);cam.position.copy(c).add(new T.Vector3(r*1.6,r*1.2,r*2.6));cam.lookAt(c);
+ const X=(i%cols)*cw,row=Math.floor(i/cols),Y=(rows-1-row)*ch+20;R.setViewport(X,Y,cw,ch-20);R.setScissor(X,Y,cw,ch-20);R.setClearColor(0x080808);R.render(s,cam);
+ g.fillText(k.replace(/_/g,' ').slice(0,22),X+cw/2,row*ch+ch-6)});
+document.body.dataset.out=JSON.stringify({n:N,w:cols*cw,h:rows*ch,keys:K});
+</script></body></html>
