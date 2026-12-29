@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="color-scheme" content="dark"><style>:root{color-scheme:dark}</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>walk</title>
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{height:100%;background:#000;color:#efede8;overflow:hidden;user-select:none;-webkit-user-select:none;font:12px ui-monospace,Menlo,monospace;letter-spacing:.08em}
+canvas#v{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none}
+body.grey canvas#v{filter:grayscale(1) contrast(1.08)}
+#go{position:fixed;inset:0;display:grid;place-items:center;background:#000;cursor:pointer;z-index:5;transition:opacity .8s}
+#go.off{opacity:0;pointer-events:none}
+#hud{position:fixed;left:18px;bottom:18px;z-index:2;opacity:.85;white-space:pre;line-height:1.5;text-shadow:0 0 6px #000}
+#wave{position:fixed;left:18px;bottom:46px;z-index:2;width:220px;height:44px;opacity:0;transition:opacity .4s}
+#wave.on{opacity:.85}
+#ft{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;background:#fff}
+#print{position:fixed;right:18px;bottom:18px;z-index:4;width:min(34vw,260px);border:8px solid #efede8;border-bottom-width:26px;background:#efede8;opacity:0;transform:translateY(30px) rotate(-3deg);transition:opacity .5s,transform .5s;filter:grayscale(1) contrast(1.2)}
+#print.on{opacity:1;transform:none}
+#print canvas{display:block;width:100%}
+#frame{position:fixed;inset:6vmin;z-index:2;pointer-events:none;opacity:0;transition:opacity .2s;
+ background:linear-gradient(#efede8,#efede8) 0 0/30px 2px,linear-gradient(#efede8,#efede8) 0 0/2px 30px,linear-gradient(#efede8,#efede8) 100% 0/30px 2px,linear-gradient(#efede8,#efede8) 100% 0/2px 30px,
+ linear-gradient(#efede8,#efede8) 0 100%/30px 2px,linear-gradient(#efede8,#efede8) 0 100%/2px 30px,linear-gradient(#efede8,#efede8) 100% 100%/30px 2px,linear-gradient(#efede8,#efede8) 100% 100%/2px 30px;background-repeat:no-repeat}
+#frame.on{opacity:.7}
+#frame i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border:1px solid #efede8}
+#ct{position:fixed;right:16px;top:12px;z-index:4;display:flex;gap:14px}
+#ct a{cursor:pointer;opacity:.45}#ct a.on{opacity:.9}
+</style></head><body class="grey">
+<canvas id="v"></canvas>
+<div id="hud"></div><canvas id="wave" width="440" height="88"></canvas>
+<div id="frame"><i></i></div><div id="ft"></div><div id="print"><canvas id="pc"></canvas></div>
+<div id="ct"><a id="snd" class="on">sound</a><a id="col">colour</a></div>
+<div id="go">loading</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
+const $=id=>document.getElementById(id),M=Math,Q=new URLSearchParams(location.search);
+const sm=x=>{x=M.min(1,M.max(0,x));return x*x*(3-2*x)};
+
+/* ---------- renderer: small, hard pixels, black fog ---------- */
+const R=new T.WebGLRenderer({canvas:$('v'),antialias:false,preserveDrawingBuffer:true});R.outputColorSpace=T.SRGBColorSpace;
+const S=new T.Scene();S.background=new T.Color(0);S.fog=new T.Fog(0,180,900);
+const cam=new T.PerspectiveCamera(62,1,2,3000);S.add(cam);
+const size=()=>{R.setPixelRatio(M.min(1,260/innerHeight));R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};addEventListener('resize',size);size();
+const amb=new T.HemisphereLight(0x9aa3b0,0x202020,.55);S.add(amb);
+const moon=new T.DirectionalLight(0xb8c4d6,.5);moon.position.set(-300,400,200);S.add(moon);
+/* the flashlight is clipped to the chest the whole way */
+const spot=new T.SpotLight(0xfff4e0,2.2,1100,.55,.85,0);spot.position.set(8,-20,0);cam.add(spot);const st=new T.Object3D();st.position.set(0,-10,-100);cam.add(st);spot.target=st;
+
+/* ---------- load ---------- */
+const man=new T.LoadingManager();man.setURLModifier(u=>/\.(jpe?g|png)$/i.test(u)&&!u.includes('/tools/')?'textures/'+decodeURIComponent(u.split(/[\\/]/).pop()):u);
+const tl=new T.TextureLoader(),tex=(u,rep)=>{const t=tl.load(u);t.colorSpace=T.SRGBColorSpace;t.magFilter=T.NearestFilter;if(rep){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(...rep)}return t};
+const TOOLS=['Flashlight','EMF_Detector','Spirit_Box','Thermometer','Thermal_Camera','Photo_Camera','Voice_Recorder'];
+const GLOW={EMF_Detector:['EMF_Detector_Emissor_01','EMF_Detector_Emissor_02','EMF_Detector_Emissor_03','EMF_Detector_Emissor_04','EMF_Detector_Emissor'],Spirit_Box:['Spirit_Box_Emissor'],Thermometer:['Thermometer_Emissor']};
+const [house,...tools]=await Promise.all([new FBXLoader(man).loadAsync('models/household.fbx'),...TOOLS.map(n=>new FBXLoader().loadAsync(`tools/${n}/${n}.fbx`))]);
+house.updateMatrixWorld(true);
+const sharp=o=>o.traverse(q=>{if(q.isMesh)(Array.isArray(q.material)?q.material:[q.material]).forEach(m=>{if(m.map){m.map.magFilter=T.NearestFilter;m.map.needsUpdate=true}})});
+
+/* ---------- the room: 5 m by 5 m, 2.6 m high, door at +z ---------- */
+const room=new T.Group();S.add(room);
+const W=500,D=500,H=260;
+const wallM=new T.MeshLambertMaterial({map:tex('textures/Plaster_02.jpg',[4,2])}),floorM=new T.MeshLambertMaterial({map:tex('textures/Wood_05.jpg',[5,5])}),ceilM=new T.MeshLambertMaterial({color:0x2a2a2a});
+const plane=(w,h,m,p,r)=>{const x=new T.Mesh(new T.PlaneGeometry(w,h),m);x.position.set(...p);x.rotation.set(...r);room.add(x);return x};
+plane(W,D,floorM,[0,0,0],[-M.PI/2,0,0]);plane(W,D,ceilM,[0,H,0],[M.PI/2,0,0]);
+plane(W,H,wallM,[0,H/2,-D/2],[0,0,0]);plane(W,H,wallM,[0,H/2,D/2],[0,M.PI,0]);
+plane(D,H,wallM,[-W/2,H/2,0],[0,M.PI/2,0]);plane(D,H,wallM,[W/2,H/2,0],[0,-M.PI/2,0]);
+/* take one object out of the pack and stand it at x,z, turned r, its feet at y */
+const put=(name,x,z,r=0,y=0)=>{const src=house.getObjectByName(name);const c=src.clone(true);c.position.set(0,0,0);c.updateMatrixWorld(true);
+ const b=new T.Box3().setFromObject(c),k=b.getCenter(new T.Vector3());c.position.set(-k.x,-b.min.y,-k.z);const g=new T.Group();g.add(c);g.position.set(x,y,z);g.rotation.y=r;room.add(g);g.userData.h=b.max.y-b.min.y;return g};
+const cab=put('Cajonera',-110,-222,0);
+const tv=put('TV_01',-110,-215,M.PI,cab.userData.h);
+const table=put('Table',150,-40,M.PI/2);
+const radio=put('Radio_01',150,-80,-M.PI/2,table.userData.h);
+put('Lamps',160,30,0,table.userData.h);put('Dish',145,-5,0,table.userData.h);put('Egg',145,-5,0,table.userData.h+4);put('Vaso',170,0,0,table.userData.h);
+const bed=put('Bed',-165,60,0);
+const chair=put('Chair',70,-190,M.PI);
+const paint=put('Paintings',246,150,M.PI/2,95);
+const book=put('Book',128,52,.5,table.userData.h);book.traverse(q=>{if(q.isMesh)(Array.isArray(q.material)?q.material:[q.material]).forEach(m=>{m.alphaMap=null;m.needsUpdate=true})});put('Magazines',-60,150,.3);
+put('Plants',-215,-215,0);put('Trash_can',215,215,0);put('Shelf',-245,-60,M.PI/2,150);
+sharp(room);
+/* every object in the room, for the thermal view */
+const meshes=[];room.traverse(q=>q.isMesh&&meshes.push(q));
+
+/* the TV screen: its glass is the 'Emissor' material; give it a canvas that can run static */
+const sc=document.createElement('canvas');sc.width=64;sc.height=48;const sx=sc.getContext('2d'),stx=new T.CanvasTexture(sc);stx.magFilter=T.NearestFilter;
+const screenOff=new T.MeshBasicMaterial({color:0x050505}),screenOn=new T.MeshBasicMaterial({map:stx});
+tv.traverse(q=>{if(q.isMesh&&Array.isArray(q.material))q.material=q.material.map(m=>m.name=='Emissor'?screenOff:m)});
+const tvOn=on=>tv.traverse(q=>{if(q.isMesh&&Array.isArray(q.material))q.material=q.material.map(m=>m===screenOn||m===screenOff?(on?screenOn:screenOff):m)});
+const tvGlow=new T.PointLight(0xdde6ff,0,320,1);tvGlow.position.set(-110,cab.userData.h+45,-170);S.add(tvGlow);
+
+/* someone the eye can't see: shown only to the thermal camera and to the photo flash */
+const fig=new T.Group(),figM=new T.MeshLambertMaterial({color:0x111111});
+const body=new T.Mesh(new T.CapsuleGeometry(16,62,4,10),figM),head=new T.Mesh(new T.SphereGeometry(10.5,10,8),figM),sh=new T.Mesh(new T.CapsuleGeometry(10,34,4,8),figM);sh.rotation.z=M.PI/2;body.add(sh);sh.position.y=28;sh.scale.set(1,1,.8);fig.add(body,head);
+const pose=sit=>{if(sit){body.position.set(0,75,0);body.scale.set(1,.8,1);head.position.set(0,128,0)}else{body.position.set(0,92,0);body.scale.set(1,1,1);head.position.set(0,160,0)}};
+fig.visible=false;room.add(fig);
+
+/* ---------- thermal: every surface cold grey, the figure white-hot ---------- */
+const thermalM=hot=>new T.ShaderMaterial({uniforms:{t:{value:0}},vertexShader:`varying vec3 n;varying vec3 w;void main(){n=normalize(normalMatrix*normal);vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
+ fragmentShader:`varying vec3 n;varying vec3 w;uniform float t;float h(vec3 p){return fract(sin(dot(floor(p*.3),vec3(12.9,78.2,37.7))+t)*43758.5);}
+ void main(){float f=abs(n.z);float g=${hot?'.62+.38*pow(f,1.5)':'.08+.12*f+.04*smoothstep(0.,260.,w.y)'};g+=.03*(h(w)-.5);gl_FragColor=vec4(vec3(g),1.);}`});
+const coldM=thermalM(0),hotM=thermalM(1);
+let thermal=false;const setThermal=on=>{thermal=on;meshes.forEach(m=>{if(on){m.userData.o=m.material;m.material=coldM}else if(m.userData.o){m.material=m.userData.o}});
+ body.material=head.material=sh.material=on?hotM:figM;$('v').style.filter=on?'grayscale(1) blur(.6px) contrast(1.3)':'';fig.visible=on;amb.intensity=on?0:.55;$('frame').classList.toggle('on',on);hand.visible=!on};
+
+/* ---------- the hand: each tool held low and to the right ---------- */
+const hand=new T.Group();cam.add(hand);
+const HOLD={ /* position in the hand, turn, scale */
+ Flashlight:[[13,-13,-34],[.15,M.PI+.1,0],1],
+ EMF_Detector:[[10,-11,-30],[.95,M.PI,0],1],
+ Spirit_Box:[[10,-12,-32],[.9,M.PI,0],1],
+ Thermometer:[[10,-9,-28],[.25,M.PI*.92,0],1],
+ Thermal_Camera:[[11,-15,-44],[.05,M.PI+.15,0],.8],
+ Photo_Camera:[[10,-10,-30],[.15,M.PI+.25,0],1],
+ Voice_Recorder:[[15,-13,-30],[.35,M.PI*.85,.15],.85]};
+const held={};const glowM={};
+TOOLS.forEach((n,i)=>{const o=tools[i],map=tex(`tools/${n}/${n}.png`);const em=GLOW[n]?GLOW[n].map(e=>tex(`tools/${n}/${e}.png`)):null;
+ o.traverse(q=>{if(q.isMesh){q.material=new T.MeshLambertMaterial({map,emissive:em?0xffffff:0,emissiveMap:em?em[0]:null,emissiveIntensity:0,fog:false});if(em)glowM[n]={m:q.material,em}}});
+ const b=new T.Box3().setFromObject(o),c=b.getCenter(new T.Vector3());o.position.sub(c);const g=new T.Group();g.add(o);const [p,r,s]=HOLD[n];g.position.set(...p);g.rotation.set(...r);g.scale.setScalar(s);g.visible=false;hand.add(g);held[n]=g});
+hand.add(new T.PointLight(0xffffff,2,90,0));/* a little light on what's in the hand */
+const glow=(n,k,lvl)=>{const g=glowM[n];if(!g)return;g.m.emissiveIntensity=k;if(lvl!=null){const i=M.max(0,M.min(g.em.length-1,lvl));if(g.m.emissiveMap!==g.em[i]){g.m.emissiveMap=g.em[i];g.m.needsUpdate=true}}};
+
+/* ---------- sound: built here, no files ---------- */
+let A=null,out=null,noiseB=null,soundOn=true;
+const audio=()=>{if(A)return;A=new (window.AudioContext||window.webkitAudioContext)();out=A.createGain();out.gain.value=.7;out.connect(A.destination);
+ noiseB=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=noiseB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=M.random()*2-1;
+ const h=A.createOscillator(),hg=A.createGain();h.frequency.value=50;hg.gain.value=.025;h.connect(hg).connect(out);h.start()};
+const beep=(f,d=.06,v=.12)=>{if(!A)return;const o=A.createOscillator(),g=A.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(v,A.currentTime);g.gain.exponentialRampToValueAtTime(.001,A.currentTime+d);o.connect(g).connect(out);o.start();o.stop(A.currentTime+d+.02)};
+const noise=(d,f,q,v)=>{if(!A)return null;const s=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain();s.buffer=noiseB;s.loop=true;b.type='bandpass';b.frequency.value=f;b.Q.value=q;
+ g.gain.setValueAtTime(0,A.currentTime);g.gain.linearRampToValueAtTime(v,A.currentTime+.03);g.gain.setValueAtTime(v,A.currentTime+M.max(.04,d-.05));g.gain.linearRampToValueAtTime(0,A.currentTime+d);
+ s.connect(b).connect(g).connect(out);s.start();s.stop(A.currentTime+d+.05);return {s,b,g}};
+let tvHiss=null;const hiss=on=>{if(!A)return;if(on&&!tvHiss){tvHiss=noise(9999,3000,.4,.05)}if(!on&&tvHiss){tvHiss.g.gain.cancelScheduledValues(A.currentTime);tvHiss.g.gain.setValueAtTime(.05,A.currentTime);tvHiss.g.gain.linearRampToValueAtTime(0,A.currentTime+.08);tvHiss=null}};
+let an=null,anBuf=null;const whisper=d=>{if(!A)return;const n=noise(d,900,2.2,0);n.g.gain.cancelScheduledValues(A.currentTime);const t=A.currentTime;
+ n.g.gain.setValueAtTime(0,t);n.g.gain.linearRampToValueAtTime(.05,t+d*.3);n.g.gain.linearRampToValueAtTime(.3,t+d*.55);n.g.gain.linearRampToValueAtTime(.02,t+d*.75);n.g.gain.linearRampToValueAtTime(0,t+d);
+ n.b.frequency.setValueAtTime(700,t);n.b.frequency.linearRampToValueAtTime(1500,t+d*.55);n.b.frequency.linearRampToValueAtTime(600,t+d);
+ an=A.createAnalyser();an.fftSize=512;anBuf=new Uint8Array(an.fftSize);n.g.connect(an)};
+
+/* ---------- the walk: where to stand, what to look at, what to hold, what happens ---------- */
+const wp=g=>g.getWorldPosition(new T.Vector3());
+const hud=$('hud');let ft=0;
+const ST=[
+ {tool:'Flashlight',at:[0,160,230],look:[0,120,-100],hold:5,
+  act(k){spot.intensity=2.2*(k>.7&&k<.78||k>.83&&k<.86?.05:1);hud.textContent=''}},
+ {tool:'EMF_Detector',at:[-95,150,-70],look:()=>wp(tv).add(new T.Vector3(0,50,0)),hold:6,
+  enter(){this.l=-1},act(k){const l=M.min(5,M.floor(k*6.5));glow('EMF_Detector',l?1.4:0,l-1);if(l!=this.l){this.l=l;l&&beep(700+l*180,.05+.02*l)}
+   if(l>=2)beep.n=(beep.n||0)+1;if(l>=3&&(beep.n%M.max(3,14-l*2)==0))beep(700+l*180,.04,.06);
+   const on=k>.55;if(on!=this.on){this.on=on;tvOn(on);hiss(on)}tvGlow.intensity=on?2.5*(.7+.3*M.random()):0;hud.textContent='EMF  '+'■'.repeat(l)+'□'.repeat(5-l)},
+  leave(){glow('EMF_Detector',0)}},
+ {tool:'Spirit_Box',at:[90,150,40],look:()=>wp(radio).add(new T.Vector3(0,25,0)),hold:6,
+  enter(){this.n=0},act(k,dt){glow('Spirit_Box',1.3);this.n+=dt;const f=(87.5+((k*900)%205)/10).toFixed(1);
+   if(this.n>.11){this.n=0;noise(.09,400+M.random()*2600,1.5,k>.6&&k<.75?.0:.22)}
+   hud.textContent='FM  '+(k>.6&&k<.75?'101.3':f)},leave(){glow('Spirit_Box',0)}},
+ {tool:'Thermometer',at:[-120,150,210],look:()=>wp(bed).add(new T.Vector3(0,40,0)),hold:6,
+  enter(){this.v=21.4;this.n=0},act(k,dt){glow('Thermometer',1.2);this.v+=(21.4-18.8*sm(k*1.3)-this.v)*.06+(M.random()-.5)*.08;this.n+=dt;if(this.n>.5){this.n=0;beep(1900,.015,.04)}
+   hud.textContent=this.v.toFixed(1)+' °C'},leave(){glow('Thermometer',0)}},
+ {tool:'Thermal_Camera',at:[60,152,0],look:()=>wp(chair).add(new T.Vector3(0,70,0)),hold:6,
+  enter(){pose(1);fig.position.copy(wp(chair));fig.position.y=0;fig.rotation.y=M.PI},
+  act(k){const on=k>.12&&k<.92;if(on!=thermal){setThermal(on);beep(on?1200:800,.04,.05)}coldM.uniforms.t.value=hotM.uniforms.t.value=k*40;hud.textContent=on?(k<.4?'19.6 °':k<.6?'31.2 °':'36.8 °'):''},
+  leave(){thermal&&setThermal(false)}},
+ {tool:'Photo_Camera',at:[90,150,120],look:()=>wp(paint).add(new T.Vector3(0,40,0)),hold:6,
+  enter(){this.shot=0;pose(0);fig.position.copy(wp(paint));fig.position.set(fig.position.x-35,0,fig.position.z-55);fig.rotation.y=-M.PI/2},
+  act(k){if(!this.shot&&k>.3){this.shot=1;flash()}hud.textContent=''},leave(){$('print').classList.remove('on')}},
+ {tool:'Voice_Recorder',at:[70,150,120],look:()=>wp(book),hold:7,
+  enter(){this.rec=0;$('wave').classList.add('on')},act(k){if(!this.rec&&k>.1){this.rec=1;whisper(this.hold*.8)}const s=M.floor(k*this.hold);hud.textContent='● REC  00:0'+s;drawWave(k)},
+  leave(){$('wave').classList.remove('on');an=null}},
+];
+/* the photo: a white flash, and in the print someone is standing by the painting */
+function flash(){$('ft').style.transition='none';$('ft').style.opacity=1;if(A){noise(.05,5000,.5,.4);beep(2400,.02,.05)}
+ fig.visible=true;body.material=head.material=sh.material=new T.MeshBasicMaterial({color:0x000000});amb.intensity=1.8;hand.visible=false;R.render(S,cam);hand.visible=true;amb.intensity=.55;
+ const pc=$('pc');pc.width=R.domElement.width;pc.height=R.domElement.height;pc.getContext('2d').drawImage(R.domElement,0,0);
+ fig.visible=false;body.material=head.material=sh.material=figM;spot.intensity=2.2;
+ requestAnimationFrame(()=>{$('ft').style.transition='opacity 1.2s';$('ft').style.opacity=0});setTimeout(()=>$('print').classList.add('on'),900)}
+const wc=$('wave').getContext('2d');function drawWave(k){wc.clearRect(0,0,440,88);wc.strokeStyle='#efede8';wc.lineWidth=2;wc.beginPath();
+ if(an){an.getByteTimeDomainData(anBuf);for(let i=0;i<220;i++){const v=(anBuf[i*2]-128)/128;wc[i?'lineTo':'moveTo'](i*2,44+v*120)}}else{const e=M.exp(-(((k-.55)/.14)**2))*.9+.04;for(let i=0;i<220;i++)wc[i?'lineTo':'moveTo'](i*2,44+(M.random()-.5)*80*e)}wc.stroke()}
+
+/* ---------- running the walk ---------- */
+const MOVE=2.6;let si=-1,ph='move',pt=0,fromP=new T.Vector3(),fromQ=new T.Quaternion(),toP=new T.Vector3(),toQ=new T.Quaternion(),cur=null,blackout=0;
+const look=s=>{const v=typeof s.look=='function'?s.look():new T.Vector3(...s.look);const o=new T.PerspectiveCamera();o.position.set(...s.at);o.lookAt(v);return o.quaternion};
+function next(){if(si>=0){ST[si].leave&&ST[si].leave()}si++;if(si>=ST.length){end();return}const s=ST[si];
+ fromP.copy(cam.position);fromQ.copy(cam.quaternion);toP.set(...s.at);toQ.copy(look(s));ph='move';pt=0;s.enter&&s.enter()}
+function end(){/* the TV cuts, the light dies, and it starts again at the door */
+ ph='end';pt=0;tvOn(false);hiss(false);tvGlow.intensity=0;hud.textContent=''}
+function begin(){si=-1;cam.position.set(0,160,300);cam.quaternion.copy(look({at:[0,160,300],look:[0,120,-100]}));Object.values(held).forEach(g=>g.visible=false);cur=null;next()}
+let tLast=performance.now(),bob=0;
+R.setAnimationLoop(()=>{const now=performance.now(),dt=M.min(.05,(now-tLast)/1000);tLast=now;pt+=dt;bob+=dt;
+ if(ph=='end'){spot.intensity=pt<.15?0:pt<.25?2.2:0;amb.intensity=.55*M.max(0,1-pt);if(pt>2.2){amb.intensity=.55;spot.intensity=2.2;begin()}}
+ else if(si>=0){const s=ST[si];
+  if(ph=='move'){const e=sm(pt/MOVE);cam.position.lerpVectors(fromP,toP,e);cam.quaternion.slerpQuaternions(fromQ,toQ,e);
+   /* lower what's in the hand, change it, raise the next */
+   const lift=pt<MOVE*.4?1-sm(pt/(MOVE*.4)):sm((pt-MOVE*.4)/(MOVE*.5));if(pt>=MOVE*.4&&cur!==s.tool){cur&&(held[cur].visible=false);cur=s.tool;held[cur].visible=true}
+   hand.position.y=-26*(1-lift);hand.rotation.x=-.4*(1-lift);if(pt>=MOVE){ph='act';pt=0}}
+  else{const k=M.min(1,pt/s.hold);s.act(k,dt);if(pt>=s.hold)next()}}
+ hand.position.x=M.sin(bob*1.3)*.4;hand.position.y+=M.sin(bob*2.6)*.25;
+ if(tvGlow.intensity){sx.fillStyle='#000';const d=sx.createImageData(64,48);for(let i=0;i<d.data.length;i+=4){const v=M.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}sx.putImageData(d,0,0);stx.needsUpdate=true}
+ R.render(S,cam)});
+
+/* tap to go in; after that a tap skips ahead */
+const go=$('go');go.textContent='tap to go in';
+const start=()=>{if(soundOn)audio();go.classList.add('off');begin();go.removeEventListener('click',start)};go.addEventListener('click',start);
+$('v').addEventListener('click',()=>{if(ph=='act'&&si>=0){pt=ST[si].hold}});
+$('snd').onclick=()=>{soundOn=!soundOn;$('snd').classList.toggle('on',soundOn);if(soundOn)audio();if(A)out.gain.value=soundOn?.7:0};
+$('col').onclick=()=>{const g=document.body.classList.toggle('grey');$('col').classList.toggle('on',!g)};
+/* for checking: ?s=N&k=0.5 stands at step N, that far in */
+if(Q.has('s')){go.classList.add('off');begin();const n=+Q.get('s'),k=+(Q.get('k')||.5);for(let i=0;i<n;i++)next();cam.position.copy(toP);cam.quaternion.copy(toQ);
+ cur&&(held[cur].visible=false);cur=ST[si].tool;held[cur].visible=true;hand.position.set(0,0,0);hand.rotation.x=0;ph='act';pt=ST[si].hold*k;let kk=0;while(kk<k){kk=M.min(k,kk+.02);ST[si].act(kk,.05)}window.__ready=1}
+else window.__ready=1;
+window.__w={S,cam,R,T,room,amb,spot,ST,held,hand};
+</script></body></html>
